@@ -80,10 +80,10 @@ export function FacultyProjectsPage() {
       <div className="space-y-6">
         <div>
           <Badge tone="lavender">Deterministic Expertise Matching</Badge>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717] mt-2">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18151C] mt-2">
             Discover Projects for Mentorship
           </h1>
-          <p className="text-sm text-[#525252] mt-1">
+          <p className="text-sm text-[#77717D] mt-1">
             Projects ranked by overlap with {activeFaculty.name}'s expertise and paired industry mentors.
           </p>
         </div>
@@ -91,17 +91,17 @@ export function FacultyProjectsPage() {
         {/* Search */}
         <div className="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
           <div className="relative">
-            <Search className="w-4 h-4 text-[#525252] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#77717D] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               aria-label="Search mentorship projects"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search by project, company, domain, or skill..."
-              className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] pl-10 pr-4 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+              className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] pl-10 pr-4 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
             />
           </div>
-          <div className="flex items-center justify-between text-xs text-[#525252]">
+          <div className="flex items-center justify-between text-xs text-[#77717D]">
             <span>
               Showing {ranked.length} of {state.projects.length} industry projects
             </span>
@@ -109,7 +109,7 @@ export function FacultyProjectsPage() {
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="font-medium text-[#171717] hover:underline cursor-pointer"
+                className="font-medium text-[#D94F96] hover:underline cursor-pointer"
               >
                 Clear search
               </button>
@@ -119,16 +119,16 @@ export function FacultyProjectsPage() {
 
         {ranked.length === 0 ? (
           <div className="card-surface rounded-2xl p-12 text-center space-y-3">
-            <p className="font-display text-lg font-semibold text-[#171717]">
+            <p className="font-display text-lg font-semibold text-[#18151C]">
               No matching projects found
             </p>
-            <p className="text-sm text-[#525252]">
+            <p className="text-sm text-[#77717D]">
               Try clearing your search query to view all projects open for mentorship.
             </p>
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="rounded-full bg-[#262626] text-white px-5 py-2 text-xs font-medium cursor-pointer"
+              className="rounded-full bg-[#E96BA8] text-white px-5 py-2 text-xs font-medium cursor-pointer"
             >
               Reset Search
             </button>
@@ -144,10 +144,10 @@ export function FacultyProjectsPage() {
                 <div className="space-y-3">
                   <div className="flex items-start justify-between gap-2">
                     <div>
-                      <p className="text-xs font-medium text-[#525252]">
+                      <p className="text-xs font-medium text-[#77717D]">
                         {company?.name} · {project.domain}
                       </p>
-                      <h2 className="font-display text-lg font-semibold text-[#171717] mt-1">
+                      <h2 className="font-display text-lg font-semibold text-[#18151C] mt-1">
                         {project.title}
                       </h2>
                     </div>
@@ -156,7 +156,7 @@ export function FacultyProjectsPage() {
                     </Badge>
                   </div>
 
-                  <p className="text-xs text-[#404040] leading-relaxed">
+                  <p className="text-xs text-[#5B5561] leading-relaxed">
                     {project.summary}
                   </p>
 
@@ -166,8 +166,8 @@ export function FacultyProjectsPage() {
                         key={req.skillName}
                         className={`rounded-full border px-2.5 py-0.5 text-[11px] ${
                           facultyMatch.matchedSkills.includes(req.skillName)
-                            ? 'bg-[#F4F4F5] border-[#E5E5E5] text-[#171717] font-medium'
-                            : 'bg-[#FAFAFA] border-[#E5E5E5] text-[#404040]'
+                            ? 'bg-[#FCE4EF] border-[#F7D6E6] text-[#B83B7B] font-medium'
+                            : 'bg-[#FAF8FA] border-[#EEE9EF] text-[#5B5561]'
                         }`}
                       >
                         {req.skillName}
@@ -175,13 +175,13 @@ export function FacultyProjectsPage() {
                     ))}
                   </div>
 
-                  <p className="text-xs text-[#525252]">
+                  <p className="text-xs text-[#77717D]">
                     {facultyMatch.explanation}
                   </p>
 
                   {industryMatch && (
-                    <div className="rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] px-3 py-2 text-xs text-[#404040]">
-                      <span className="font-medium text-[#171717]">
+                    <div className="rounded-xl bg-[#FAF8FA] border border-[#EEE9EF] px-3 py-2 text-xs text-[#5B5561]">
+                      <span className="font-medium text-[#18151C]">
                         Paired Industry Mentor:
                       </span>{' '}
                       {industryMatch.name} ({industryMatch.subtitle})
@@ -189,7 +189,7 @@ export function FacultyProjectsPage() {
                   )}
                 </div>
 
-                <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#E5E5E5]">
+                <div className="flex items-center justify-between gap-3 pt-3 border-t border-[#EEE9EF]">
                   <div>
                     {existingReq ? (
                       <Badge tone={getMentorshipStatusTone(existingReq.status)}>
@@ -215,7 +215,7 @@ export function FacultyProjectsPage() {
                           `Mentoring on ${facultyMatch.matchedSkills.join(', ') || project.domain}.`
                         )
                       }
-                      className="inline-flex items-center gap-1.5 rounded-full bg-[#262626] hover:bg-[#171717] text-white px-4 py-2 text-xs font-medium pill-shadow cursor-pointer"
+                      className="inline-flex items-center gap-1.5 rounded-full bg-[#E96BA8] hover:bg-[#D94F96] text-white px-4 py-2 text-xs font-medium pill-shadow cursor-pointer"
                     >
                       <GraduationCap className="w-3.5 h-3.5" />
                       {existingReq ? 'Accept Request' : 'Offer Mentorship'}

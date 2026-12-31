@@ -1,152 +1,161 @@
-import {
-  ArrowRight,
-  Building2,
-  Check,
-  Database,
-  FileSearch,
-  GraduationCap,
-  KeyRound,
-  Search,
-  Tags,
-  Users,
-} from 'lucide-react';
-import { LazyMotion, domAnimation, m, useReducedMotion } from 'motion/react';
-import { useEffect, useMemo, useState } from 'react';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Badge } from '../../components/common/Badge';
-import {
-  AvatarStack,
-  FitRing,
-  PipelineTiles,
-  SkillRows,
-} from '../../components/dashboard/DashboardWidgets';
+import { useGSAP } from '@gsap/react';
+import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { Search } from 'lucide-react';
+import { useMemo, useRef, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { CompanyLogoMarquee } from '../../components/landing/CompanyLogoMarquee';
+import { EditorialTestimonialSection } from '../../components/landing/EditorialTestimonialSection';
+import { ExplainableStackSection } from '../../components/landing/ExplainableStackSection';
+import { HeroScrollShowcase } from '../../components/landing/HeroScrollShowcase';
+import { ThreePerspectivesPathSection } from '../../components/landing/ThreePerspectivesPathSection';
 import { Footer } from '../../components/layout/Footer';
 import { PublicNavbar } from '../../components/layout/PublicNavbar';
 import { useDemo } from '../../context/DemoContext';
+import { calculateProjectDifficulty } from '../../utils/projectDifficulty';
 import { evaluateStudentProjectCompatibility } from '../../utils/skillMatching';
 
-const ROLES = [
+gsap.registerPlugin(useGSAP, ScrollTrigger);
+
+const HERO_ILLUSTRATIONS = [
   {
-    icon: Users,
-    title: 'Students',
-    line: 'See real company problems ranked by how your skills fit, with the gaps shown before you apply.',
-    cta: 'Join as a student',
-    to: '/login?role=student',
+    src: '/illustrations/hero-mentor.png',
+    alt: 'Mentor guiding a student on a laptop',
+    label: '01 · Guidance',
+    caption: 'Faculty & industry mentors review progress alongside student teams.',
+    imgClass: 'object-cover object-center',
   },
   {
-    icon: Building2,
-    title: 'Companies',
-    line: 'Post a real problem. The skills it needs are extracted, and matched teams and mentors come to you.',
-    cta: 'Post a problem',
-    to: '/login?role=company',
+    src: '/illustrations/hero-planning.png',
+    alt: 'Team organizing tasks on a project board',
+    label: '02 · Execution',
+    caption: 'Clear problem briefs turn into structured milestones and roles.',
+    imgClass: 'object-cover object-center',
   },
   {
-    icon: GraduationCap,
-    title: 'Faculty',
-    line: 'Get matched to projects where your expertise fits, with the reason shown before you accept.',
-    cta: 'Mentor as faculty',
-    to: '/login?role=faculty',
+    src: '/illustrations/hero-review.png',
+    alt: 'Team presenting concept and strategy around a whiteboard',
+    label: '03 · Outcomes',
+    caption: 'Cohorts present working solutions back to partner companies.',
+    imgClass: 'object-cover object-center scale-[1.08]',
   },
 ];
 
-const STEPS = [
+const HERO_HEADLINE_POPUPS = [
   {
-    title: 'A company posts a real problem',
-    line: 'The brief says what needs building, for how long, and what a good result looks like.',
+    label: 'Join as Student',
+    className:
+      'bg-[#E96BA8] text-white shadow-[0_12px_26px_-8px_rgba(217,79,150,0.45)] md:absolute md:-left-2 lg:-left-6 md:top-1',
+    fromRotation: -12,
+    toRotation: -4,
   },
   {
-    title: 'The needed skills are extracted',
-    line: 'Project Bridge reads the brief and lists the skills it needs, each with a target level.',
+    label: 'Explore Projects',
+    className:
+      'bg-[#18151C] text-white shadow-[0_12px_26px_-8px_rgba(24,21,28,0.35)] md:absolute md:-right-2 lg:-right-6 md:top-14',
+    fromRotation: 12,
+    toRotation: 3,
   },
   {
-    title: 'Teams and mentors are matched',
-    line: 'Student teams, a faculty mentor and an industry mentor are ranked by skill fit. Every score shows its working.',
+    label: 'Post a Problem',
+    className:
+      'bg-white border border-[#E6DFEA] text-[#18151C] shadow-[0_10px_24px_-8px_rgba(24,21,28,0.12)] md:absolute md:right-2 lg:-right-2 md:-bottom-4',
+    fromRotation: -10,
+    toRotation: -3,
   },
-  {
-    title: 'Milestones are tracked to delivery',
-    line: 'The team works through agreed milestones, and everyone can see what is done and what is next.',
-  },
-];
-
-const PROOF = [
-  {
-    icon: KeyRound,
-    title: 'Real login',
-    line: 'Accounts with hashed passwords and role-based sessions, not a demo switch.',
-  },
-  {
-    icon: Database,
-    title: 'Supabase database',
-    line: 'Users are stored in PostgreSQL on Supabase through a FastAPI backend.',
-  },
-  {
-    icon: FileSearch,
-    title: 'Skill-extraction API',
-    line: 'Reads a problem brief or a student profile and returns the skills it finds.',
-  },
-  {
-    icon: Tags,
-    title: 'Labelled demo data',
-    line: 'Projects and profiles shown here are synthetic sample data, marked as such.',
-  },
-];
+] as const;
 
 export function LandingPage() {
   const { state, activeStudent, pushToast } = useDemo();
   const navigate = useNavigate();
-  const location = useLocation();
-  const reduceMotion = useReducedMotion();
+  const containerRef = useRef<HTMLDivElement>(null);
+  const headlineRef = useRef<HTMLDivElement>(null);
+
   const [heroQuery, setHeroQuery] = useState('');
 
-  useEffect(() => {
-    if (!location.hash) return;
-    const el = document.getElementById(location.hash.replace('#', ''));
-    if (el) el.scrollIntoView({ block: 'start' });
-  }, [location.hash]);
-
-  const ranked = useMemo(
-    () =>
-      state.projects
-        .map((project) => ({
-          project,
-          compat: evaluateStudentProjectCompatibility(activeStudent, project),
-        }))
-        .sort((a, b) => b.compat.compatibilityScore - a.compat.compatibilityScore),
-    [state.projects, activeStudent]
+  // Real computed demo figures passed into the stacking Explainable Matching section
+  const sampleProject =
+    state.projects.find((p) => p.id === 'proj-plant-disease') ?? state.projects[0];
+  const sampleCompat = useMemo(
+    () => evaluateStudentProjectCompatibility(activeStudent, sampleProject),
+    [activeStudent, sampleProject]
   );
-  const top = ranked[0];
-  const sample =
-    ranked.find((r) => r.project.id === 'proj-plant-disease') ?? top;
-  const myApplications = state.applications.filter(
-    (a) => a.studentId === activeStudent.id
-  );
-  const pipeline = [
-    {
-      label: 'Submitted',
-      count: myApplications.filter((a) => a.status === 'Submitted').length,
-    },
-    {
-      label: 'Shortlisted',
-      count: myApplications.filter((a) => a.status === 'Shortlisted').length,
-    },
-    {
-      label: 'Selected',
-      count: myApplications.filter((a) => a.status === 'Selected').length,
-    },
-  ];
-  const companyName = (companyId: string) =>
-    state.companies.find((c) => c.id === companyId)?.name ?? 'Company';
-  const myTeam = state.teams.find((t) =>
-    t.members.some((member) => member.studentId === activeStudent.id)
+  const sampleDifficulty = useMemo(
+    () => calculateProjectDifficulty(sampleProject, state.students),
+    [sampleProject, state.students]
   );
 
-  const skillsByClass = (
-    compat: typeof top.compat,
-    classification: string
-  ) =>
-    compat.skillGaps
-      .filter((gap) => gap.classification === classification)
-      .map((gap) => gap.skillName);
+  useGSAP(
+    () => {
+      const mm = gsap.matchMedia();
+      mm.add('(prefers-reduced-motion: no-preference)', () => {
+        gsap.from('.hero-stagger', {
+          y: 18,
+          autoAlpha: 0,
+          duration: 0.65,
+          stagger: 0.08,
+          ease: 'power2.out',
+          clearProps: 'transform,visibility',
+        });
+
+        const headlinePopups = gsap.utils.toArray<HTMLElement>('.hero-headline-popup');
+        if (headlinePopups.length > 0 && headlineRef.current) {
+          gsap.fromTo(
+            headlinePopups,
+            {
+              scale: 0.35,
+              autoAlpha: 0,
+              y: 16,
+              rotation: (index: number) =>
+                HERO_HEADLINE_POPUPS[index]?.fromRotation ?? -8,
+            },
+            {
+              scale: 1,
+              autoAlpha: 1,
+              y: 0,
+              rotation: (index: number) =>
+                HERO_HEADLINE_POPUPS[index]?.toRotation ?? 0,
+              duration: 0.65,
+              stagger: 0.14,
+              ease: 'back.out(1.7)',
+              scrollTrigger: {
+                trigger: headlineRef.current,
+                start: 'top 92%',
+                toggleActions: 'play none none reverse',
+                invalidateOnRefresh: true,
+              },
+            }
+          );
+        }
+
+        ScrollTrigger.batch('.reveal-section', {
+          start: 'top 86%',
+          once: true,
+          onEnter: (batch) => {
+            gsap.from(batch, {
+              y: 22,
+              autoAlpha: 0,
+              duration: 0.55,
+              stagger: 0.1,
+              ease: 'power2.out',
+              clearProps: 'transform,visibility',
+            });
+          },
+        });
+      });
+      mm.add('(prefers-reduced-motion: reduce)', () => {
+        gsap.set('.hero-headline-popup', {
+          scale: 1,
+          autoAlpha: 1,
+          y: 0,
+          rotation: (index: number) =>
+            HERO_HEADLINE_POPUPS[index]?.toRotation ?? 0,
+        });
+      });
+      return () => mm.revert();
+    },
+    { scope: containerRef }
+  );
 
   const handleHeroSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -158,468 +167,259 @@ export function LandingPage() {
     navigate(`/login?requireLogin=1${q ? `&q=${encodeURIComponent(q)}` : ''}`);
   };
 
-  const rise = reduceMotion
-    ? {}
-    : {
-        initial: { opacity: 0, y: 16 },
-        whileInView: { opacity: 1, y: 0 },
-        viewport: { once: true, margin: '-80px' },
-        transition: { duration: 0.45, ease: 'easeOut' as const },
-      };
-
   return (
-    <LazyMotion features={domAnimation}>
-      <div className="min-h-screen bg-[var(--ground)] text-[var(--ink)]">
-        <PublicNavbar />
-        <main>
-          {/* Hero: headline, one action, the product itself */}
-          <section className="border-b border-[var(--line)]">
-            <div className="mx-auto grid max-w-6xl gap-10 px-4 pb-14 pt-10 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8 lg:pb-14 lg:pt-14">
-              <m.div
-                className="lg:col-span-5"
-                initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.45, ease: 'easeOut' }}
-              >
-                <h1 className="text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl">
-                  Real company problems, matched to student teams by skills.
-                </h1>
-                <p className="mt-4 max-w-[52ch] text-lg leading-relaxed text-[var(--ink-2)]">
-                  Project Bridge extracts the skills a problem needs, then
-                  matches student teams with faculty and industry mentors.
-                  Every score shows what matched and what is missing.
-                </p>
-                <div className="mt-6 flex flex-wrap items-center gap-3">
-                  <Link
-                    to="/login"
-                    data-attention="main"
-                    className="inline-flex min-h-12 items-center gap-2 rounded-md bg-[var(--brand)] px-5 text-[15px] font-semibold text-white transition-opacity duration-150 hover:opacity-90"
-                  >
-                    Get started
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <a
-                    href="#how-it-works"
-                    className="inline-flex min-h-12 items-center rounded-md border border-[var(--line-strong)] px-5 text-[15px] font-medium text-[var(--ink)] transition-colors duration-150 hover:bg-[var(--ground-2)]"
-                  >
-                    See how matching works
-                  </a>
-                </div>
-                <form
-                  onSubmit={handleHeroSearch}
-                  role="search"
-                  aria-label="Search open problems"
-                  className="mt-6 max-w-md"
-                >
-                  <label
-                    htmlFor="hero-project-search"
-                    className="text-sm font-medium text-[var(--ink-2)]"
-                  >
-                    Search open problems by skill or domain
-                  </label>
-                  <div className="mt-2 flex items-center gap-2 rounded-md border border-[var(--line-strong)] bg-[var(--raised)] py-1.5 pl-3 pr-1.5 focus-within:border-[var(--brand)]">
-                    <Search
-                      className="h-4 w-4 shrink-0 text-[var(--ink-3)]"
-                      aria-hidden="true"
-                    />
-                    <input
-                      id="hero-project-search"
-                      name="hero-project-search"
-                      type="search"
-                      value={heroQuery}
-                      onChange={(e) => setHeroQuery(e.target.value)}
-                      placeholder="Python, computer vision, energy…"
-                      className="min-w-0 flex-1 bg-transparent py-1.5 text-[15px] text-[var(--ink)] outline-none placeholder:text-[var(--ink-3)]"
-                    />
-                    <button
-                      type="submit"
-                      className="min-h-10 shrink-0 cursor-pointer rounded-md bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] transition-opacity duration-150 hover:opacity-85"
-                    >
-                      Search
-                    </button>
-                  </div>
-                </form>
-              </m.div>
+    <div ref={containerRef} className="min-h-screen bg-white text-[#18151C]">
+      <PublicNavbar />
 
-              {/* Product preview: the student workspace, real demo data */}
-              <m.div
-                className="lg:col-span-7"
-                initial={reduceMotion ? false : { opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.55, delay: 0.1, ease: 'easeOut' }}
-              >
-                <div
-                  data-mockup="app"
-                  className="overflow-hidden rounded-xl border border-[var(--line-strong)] bg-[var(--raised)]"
-                >
-                  <div className="flex items-center justify-between border-b border-[var(--line)] px-4 py-2.5">
-                    <p className="flex items-center gap-2 text-sm font-medium text-[var(--ink-2)]">
-                      <span className="flex gap-1.5" aria-hidden="true">
-                        <span className="h-2.5 w-2.5 rounded-full bg-[var(--line-strong)]" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-[var(--line-strong)]" />
-                        <span className="h-2.5 w-2.5 rounded-full bg-[var(--highlight)]" />
-                      </span>
-                      Student workspace
-                    </p>
-                    <Badge tone="neutral">Demo data</Badge>
-                  </div>
-                  <div className="grid gap-4 p-4 sm:p-5">
-                    <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                      <div className="min-w-0 flex-1">
-                        <p className="text-sm font-medium text-[var(--ink-3)]">
-                          Your next step · {companyName(top.project.companyId)}
-                        </p>
-                        <p className="mt-1 text-xl font-semibold leading-snug">
-                          {top.project.title}
-                        </p>
-                        <div className="mt-3">
-                          <SkillRows
-                            have={skillsByClass(top.compat, 'Direct Match')}
-                            belowTarget={skillsByClass(
-                              top.compat,
-                              'Proficiency Gap'
-                            )}
-                            missing={skillsByClass(top.compat, 'Missing')}
-                            maxPerRow={4}
-                          />
-                        </div>
-                      </div>
-                      <div className="flex shrink-0 items-start gap-3">
-                        <FitRing
-                          score={top.compat.compatibilityScore}
-                          label="match"
-                        />
-                        <div className="grid gap-2">
-                          <div className="rounded-lg bg-[var(--highlight)] px-3 py-2.5 text-[var(--highlight-ink)]">
-                            <p className="whitespace-nowrap text-lg font-semibold leading-none tabular-nums">
-                              {top.project.durationWeeks} wks
-                            </p>
-                            <p className="mt-1 text-[13px] font-medium">
-                              duration
-                            </p>
-                          </div>
-                          <div className="rounded-lg bg-[var(--ground-2)] px-3 py-2.5">
-                            <p className="text-lg font-semibold leading-none tabular-nums">
-                              {top.project.teamSizeMin}–
-                              {top.project.teamSizeMax}
-                            </p>
-                            <p className="mt-1 text-[13px] font-medium text-[var(--ink-2)]">
-                              team size
-                            </p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="grid gap-4 border-t border-[var(--line)] pt-4 sm:grid-cols-2">
-                      <div>
-                        <p className="mb-2 text-sm font-semibold">
-                          Your applications
-                        </p>
-                        <PipelineTiles stages={pipeline} />
-                      </div>
-                      <div>
-                        <p className="mb-2 text-sm font-semibold">
-                          Ranked for your skills
-                        </p>
-                        <ul className="space-y-1.5">
-                          {ranked.slice(0, 3).map(({ project, compat }) => (
-                            <li
-                              key={project.id}
-                              className="flex items-center justify-between gap-3 rounded-md bg-[var(--ground-2)] px-3 py-2 text-sm"
-                            >
-                              <span className="min-w-0 truncate font-medium">
-                                {project.title}
-                              </span>
-                              <span className="shrink-0 font-semibold tabular-nums text-[var(--brand-text)]">
-                                {Math.round(compat.compatibilityScore)}%
-                              </span>
-                            </li>
-                          ))}
-                        </ul>
-                        {myTeam && (
-                          <div className="mt-3 flex items-center gap-3">
-                            <AvatarStack
-                              people={myTeam.members.map((member) => {
-                                const student = state.students.find(
-                                  (s) => s.id === member.studentId
-                                );
-                                const name = student?.name ?? member.studentId;
-                                return {
-                                  name,
-                                  initials: name
-                                    .split(' ')
-                                    .map((part) => part[0])
-                                    .slice(0, 2)
-                                    .join('')
-                                    .toUpperCase(),
-                                };
-                              })}
-                            />
-                            <p className="text-sm text-[var(--ink-2)]">
-                              {myTeam.name} · {myTeam.members.length} students
-                            </p>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </m.div>
-            </div>
-          </section>
+      {/* Section 1: Centered Editorial Hero with Uploaded Illustrations */}
+      <section className="relative bg-hero-pastel border-b border-[#EEE9EF]">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-14 pb-16 sm:pt-20 sm:pb-20">
+          <div className="mx-auto max-w-3xl text-center space-y-6">
+            <div ref={headlineRef} className="relative md:pb-5">
+              <h1 className="hero-stagger font-display text-4xl sm:text-5xl lg:text-[62px] font-bold tracking-tight text-[#18151C] leading-[1.08]">
+                <span className="block">Where industry</span>
+                <span className="my-1.5 inline-block -rotate-1 rounded-2xl bg-gradient-to-r from-[#E96BA8] to-[#D94F96] px-6 py-1 text-white shadow-[0_14px_28px_-10px_rgba(217,79,150,0.5)]">
+                  challenges
+                </span>
+                <span className="block">meet emerging talent.</span>
+              </h1>
 
-          {/* Who it's for */}
-          <section id="roles" aria-labelledby="roles-heading" className="scroll-mt-20">
-            <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-              <m.div {...rise}>
-                <h2
-                  id="roles-heading"
-                  className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl"
-                >
-                  One platform, three sides of the same project.
-                </h2>
-              </m.div>
-              <div className="mt-8 grid gap-4 md:grid-cols-3">
-                {ROLES.map((role) => (
-                  <m.article
-                    key={role.title}
-                    {...rise}
-                    className="card-surface flex flex-col rounded-xl p-5 sm:p-6"
+              <div
+                aria-hidden="true"
+                className="mt-4 flex flex-wrap items-center justify-center gap-2.5 md:mt-0 md:block pointer-events-none select-none cursor-default"
+              >
+                {HERO_HEADLINE_POPUPS.map((pill) => (
+                  <span
+                    key={pill.label}
+                    className={`hero-headline-popup pointer-events-none select-none cursor-default inline-flex items-center rounded-full px-4 py-1.5 text-xs font-semibold tracking-tight ${pill.className}`}
                   >
-                    <span className="flex h-11 w-11 items-center justify-center rounded-lg bg-[var(--accent)] text-[var(--accent-ink)]">
-                      <role.icon className="h-5 w-5" aria-hidden="true" />
-                    </span>
-                    <h3 className="mt-4 text-xl font-semibold">{role.title}</h3>
-                    <p className="mt-2 flex-1 text-[15px] leading-relaxed text-[var(--ink-2)]">
-                      {role.line}
-                    </p>
-                    <Link
-                      to={role.to}
-                      className="mt-5 inline-flex min-h-11 items-center gap-1.5 self-start rounded-md bg-[var(--brand)] px-4 text-sm font-semibold text-white transition-opacity duration-150 hover:opacity-90"
-                    >
-                      {role.cta}
-                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                    </Link>
-                  </m.article>
-                ))}
-              </div>
-              <p className="mt-4 text-sm text-[var(--ink-3)]">
-                Demo dataset: {state.projects.length} problems,{' '}
-                {state.students.length} students, {state.faculty.length}{' '}
-                faculty, {state.companies.length} companies. Synthetic sample
-                data, not real customers.
-              </p>
-            </div>
-          </section>
-
-          {/* How it works */}
-          <section
-            id="how-it-works"
-            aria-labelledby="how-heading"
-            className="scroll-mt-20 border-y border-[var(--line)] bg-[var(--ground-2)]"
-          >
-            <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-              <m.h2
-                {...rise}
-                id="how-heading"
-                className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl"
-              >
-                From a company problem to a delivered project.
-              </m.h2>
-              <ol className="mt-10 grid gap-x-8 gap-y-8 md:grid-cols-2 lg:grid-cols-4">
-                {STEPS.map((step, index) => (
-                  <m.li
-                    key={step.title}
-                    {...rise}
-                    className="border-t-2 border-[var(--ink)] pt-4"
-                  >
-                    <p className="text-sm font-semibold tabular-nums text-[var(--brand-text)]">
-                      {index + 1}
-                    </p>
-                    <h3 className="mt-2 text-lg font-semibold leading-snug">
-                      {step.title}
-                    </h3>
-                    <p className="mt-2 text-[15px] leading-relaxed text-[var(--ink-2)]">
-                      {step.line}
-                    </p>
-                  </m.li>
-                ))}
-              </ol>
-            </div>
-          </section>
-
-          {/* Explainable matching */}
-          <section
-            id="matching"
-            aria-labelledby="matching-heading"
-            className="scroll-mt-20"
-          >
-            <div className="mx-auto grid max-w-6xl gap-10 px-4 py-14 sm:px-6 lg:grid-cols-12 lg:items-center lg:px-8 lg:py-20">
-              <m.div {...rise} className="lg:col-span-5">
-                <h2
-                  id="matching-heading"
-                  className="text-3xl font-semibold tracking-tight sm:text-4xl"
-                >
-                  No black-box scores.
-                </h2>
-                <p className="mt-4 text-lg leading-relaxed text-[var(--ink-2)]">
-                  Every match is broken into the skills you have, the ones
-                  below target, and the ones missing, so a student, a company
-                  and a mentor all see the same reasoning.
-                </p>
-                <p className="mt-3 text-[15px] leading-relaxed text-[var(--ink-2)]">
-                  Skills are self-declared for now. Evidence weighting, where
-                  linked proof and faculty endorsement count for more, is
-                  planned next.
-                </p>
-                <Link
-                  to="/login?role=student"
-                  className="mt-6 inline-flex min-h-11 items-center gap-1.5 rounded-md border border-[var(--line-strong)] px-4 text-sm font-medium text-[var(--ink)] transition-colors duration-150 hover:bg-[var(--ground-2)]"
-                >
-                  See your matches
-                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </Link>
-              </m.div>
-              <m.div
-                {...rise}
-                className="card-surface rounded-xl p-5 sm:p-6 lg:col-span-7"
-              >
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                  <div className="min-w-0">
-                    <p className="text-sm font-medium text-[var(--ink-3)]">
-                      {activeStudent.name} · {companyName(sample.project.companyId)}
-                    </p>
-                    <p className="mt-1 text-xl font-semibold leading-snug">
-                      {sample.project.title}
-                    </p>
-                  </div>
-                  <FitRing
-                    score={sample.compat.compatibilityScore}
-                    label="match"
-                  />
-                </div>
-                <div className="mt-4">
-                  <SkillRows
-                    have={skillsByClass(sample.compat, 'Direct Match')}
-                    belowTarget={skillsByClass(
-                      sample.compat,
-                      'Proficiency Gap'
-                    )}
-                    missing={skillsByClass(sample.compat, 'Missing')}
-                  />
-                </div>
-                <ul className="mt-5 space-y-3 border-t border-[var(--line)] pt-4">
-                  {sample.compat.skillGaps.slice(0, 4).map((gap) => (
-                    <li key={gap.skillName}>
-                      <div className="flex items-baseline justify-between gap-3 text-sm">
-                        <span className="font-medium">{gap.skillName}</span>
-                        <span className="tabular-nums text-[var(--ink-2)]">
-                          You {gap.studentProficiency ?? 0} · needs{' '}
-                          {gap.requiredProficiency}
-                        </span>
-                      </div>
-                      <div
-                        className="relative mt-1.5 h-2 rounded-full bg-[var(--ground-2)]"
-                        role="img"
-                        aria-label={`${gap.skillName}: your proficiency ${gap.studentProficiency ?? 0} of 100, project needs ${gap.requiredProficiency}`}
-                      >
-                        <div
-                          className="absolute inset-y-0 left-0 rounded-full bg-[var(--brand)]"
-                          style={{
-                            width: `${Math.min(100, gap.studentProficiency ?? 0)}%`,
-                          }}
-                        />
-                        <div
-                          className="absolute inset-y-[-2px] w-0.5 bg-[var(--ink)]"
-                          style={{
-                            left: `${Math.min(100, gap.requiredProficiency)}%`,
-                          }}
-                          aria-hidden="true"
-                        />
-                      </div>
-                    </li>
-                  ))}
-                </ul>
-                <p className="mt-3 text-[13px] text-[var(--ink-3)]">
-                  Blue bar is the student. Black tick is the level the project
-                  needs. Sample from the demo dataset.
-                </p>
-              </m.div>
-            </div>
-          </section>
-
-          {/* Honest proof */}
-          <section
-            aria-labelledby="proof-heading"
-            className="border-y border-[var(--line)] bg-[var(--ground-2)]"
-          >
-            <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-              <m.h2
-                {...rise}
-                id="proof-heading"
-                className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl"
-              >
-                What is actually built.
-              </m.h2>
-              <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                {PROOF.map((item) => (
-                  <m.article
-                    key={item.title}
-                    {...rise}
-                    className="card-surface rounded-xl p-5"
-                  >
-                    <item.icon
-                      className="h-6 w-6 text-[var(--brand)]"
-                      aria-hidden="true"
-                    />
-                    <h3 className="mt-3 text-lg font-semibold">{item.title}</h3>
-                    <p className="mt-1.5 text-[15px] leading-relaxed text-[var(--ink-2)]">
-                      {item.line}
-                    </p>
-                  </m.article>
+                    {pill.label}
+                  </span>
                 ))}
               </div>
             </div>
-          </section>
 
-          {/* Final CTA */}
-          <section aria-labelledby="cta-heading">
-            <div className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
-              <m.div
-                {...rise}
-                className="rounded-xl bg-[var(--accent)] px-6 py-12 text-[var(--accent-ink)] sm:px-10"
-              >
-                <h2
-                  id="cta-heading"
-                  className="max-w-2xl text-3xl font-semibold tracking-tight sm:text-4xl"
+            <HeroScrollShowcase />
+
+            {/* Minimal Search Field */}
+            <form
+              onSubmit={handleHeroSearch}
+              className="hero-stagger pt-1 mx-auto max-w-md"
+              role="search"
+              aria-label="Search industry challenges"
+            >
+              <div className="flex items-center gap-2 rounded-full bg-white border border-[#E6DFEA] pl-4 pr-1.5 py-1.5 shadow-xs focus-within:border-[#D94F96]">
+                <Search className="w-4 h-4 text-[#8A8391] shrink-0" />
+                <input
+                  id="hero-project-search"
+                  name="hero-project-search"
+                  type="search"
+                  aria-label="Search challenges by skill or domain"
+                  value={heroQuery}
+                  onChange={(e) => setHeroQuery(e.target.value)}
+                  placeholder="Search briefs by skill or domain..."
+                  className="flex-1 bg-transparent py-1 text-sm text-[#18151C] placeholder:text-[#948D9A] focus:outline-none min-w-0"
+                />
+                <button
+                  type="submit"
+                  className="rounded-full bg-[#FCE4EF] hover:bg-[#F7D6E6] text-[#B83B7B] px-4 py-1.5 text-xs font-semibold transition-colors shrink-0 cursor-pointer"
                 >
-                  Post a problem, or join a team solving one.
-                </h2>
-                <p className="mt-3 max-w-xl text-lg leading-relaxed opacity-80">
-                  Pick your side. The matching explains itself either way.
-                </p>
-                <div className="mt-6 flex flex-wrap gap-3">
-                  <Link
-                    to="/login?role=company"
-                    className="inline-flex min-h-12 items-center gap-2 rounded-md bg-[var(--brand)] px-5 text-[15px] font-semibold text-white transition-opacity duration-150 hover:opacity-90"
-                  >
-                    Post a problem
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </Link>
-                  <Link
-                    to="/login?role=student"
-                    className="inline-flex min-h-12 items-center gap-2 rounded-md border border-current px-5 text-[15px] font-medium transition-opacity duration-150 hover:opacity-80"
-                  >
-                    <Check className="h-4 w-4" aria-hidden="true" />
-                    Join as a student
-                  </Link>
+                  Search
+                </button>
+              </div>
+            </form>
+          </div>
+
+          {/* 3 Uploaded Collaboration Illustrations Triptych */}
+          <div className="hero-stagger mt-14 sm:mt-16 grid gap-5 md:grid-cols-3">
+            {HERO_ILLUSTRATIONS.map((item) => (
+              <figure
+                key={item.src}
+                className="group rounded-2xl bg-white border border-[#EEE9EF] overflow-hidden shadow-[0_10px_28px_-14px_rgba(24,21,28,0.1)]"
+              >
+                <div className="aspect-[16/10] w-full overflow-hidden bg-[#F7F6F8]">
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    className={`h-full w-full transition-transform duration-500 group-hover:scale-[1.03] ${item.imgClass}`}
+                  />
                 </div>
-              </m.div>
-            </div>
-          </section>
-        </main>
-        <Footer />
-      </div>
-    </LazyMotion>
+                <figcaption className="px-5 py-4 border-t border-[#EEE9EF] bg-white">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D94F96]">
+                    {item.label}
+                  </p>
+                  <p className="text-sm text-[#4C4752] mt-1 leading-snug">
+                    {item.caption}
+                  </p>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Section 2: Right-to-Left Grayscale Company Logo Marquee */}
+      <CompanyLogoMarquee />
+
+      {/* Section 3: Aesthetic Editorial KPI Band */}
+      <section className="py-20 bg-white border-b border-[#EEE9EF] reveal-section">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-10 border-b border-[#EEE9EF]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D94F96]">
+              Platform Snapshot
+            </p>
+            <p className="text-xs text-[#8A8391]">
+              Illustrative counts from the local synthetic prototype dataset
+            </p>
+          </div>
+
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#EEE9EF]">
+            {[
+              {
+                value: String(state.projects.length).padStart(2, '0'),
+                label: 'Industry Briefs',
+                detail: 'Structured problems from partner companies ready for student teams.',
+              },
+              {
+                value: String(state.students.length).padStart(2, '0'),
+                label: 'Student Profiles',
+                detail: 'Engineers mapped by explicit skill proficiency and project goals.',
+              },
+              {
+                value: String(state.faculty.length).padStart(2, '0'),
+                label: 'Faculty Advisors',
+                detail: 'Academic mentors matched to briefs by domain overlap.',
+              },
+              {
+                value: String(state.teams.length).padStart(2, '0'),
+                label: 'Active Cohorts',
+                detail: 'Complementary teams tracking milestones through final review.',
+              },
+            ].map((kpi, idx) => (
+              <div
+                key={kpi.label}
+                className={`py-8 lg:py-10 flex flex-col justify-between gap-4 ${
+                  idx === 0
+                    ? 'lg:pr-8'
+                    : idx === 3
+                      ? 'lg:pl-8'
+                      : 'lg:px-8'
+                } ${idx % 2 === 1 ? 'pl-6 sm:pl-8 lg:pl-8' : 'pr-4 sm:pr-8'}`}
+              >
+                <div>
+                  <p className="font-serif-editorial text-5xl sm:text-6xl lg:text-[68px] leading-none text-[#18151C] tabular-nums">
+                    {kpi.value}
+                    <span className="text-[#E96BA8]">.</span>
+                  </p>
+                  <div className="mt-4 h-[2px] w-8 bg-[#F2BDD8]" aria-hidden="true" />
+                </div>
+                <div>
+                  <p className="font-display text-sm font-semibold text-[#18151C]">
+                    {kpi.label}
+                  </p>
+                  <p className="text-xs text-[#6E6875] mt-1 leading-relaxed">
+                    {kpi.detail}
+                  </p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Section 4: Stacking Scroll-Reveal Explainable Matching */}
+      <ExplainableStackSection
+        sampleCompat={sampleCompat}
+        sampleDifficulty={sampleDifficulty}
+      />
+
+      {/* Section 6: How It Works — Plain Editorial Process */}
+      <section id="how-it-works" className="py-24 bg-white reveal-section">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-12">
+          <div className="max-w-2xl">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D94F96]">
+              Workflow
+            </p>
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#18151C] mt-3">
+              From problem statement to final presentation
+            </h2>
+          </div>
+
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4 border-t border-[#EEE9EF] pt-10">
+            {[
+              {
+                step: '01',
+                owner: 'Companies',
+                title: 'Publish a scoped brief',
+                desc: 'Describe the problem, outcomes, and duration. Rule-based extraction suggests editable skill requirements.',
+              },
+              {
+                step: '02',
+                owner: 'Students',
+                title: 'Assess fit & gaps',
+                desc: 'Students compare their skill profile against each requirement and see exact proficiency gaps before applying.',
+              },
+              {
+                step: '03',
+                owner: 'Cohorts & Mentors',
+                title: 'Form teams & pair advisors',
+                desc: 'Build a 3–5 person complementary team and match faculty and company engineers with relevant expertise.',
+              },
+              {
+                step: '04',
+                owner: 'All Three Sides',
+                title: 'Track milestones together',
+                desc: 'Follow progress through requirement analysis, data prep, modeling, testing, and final review.',
+              },
+            ].map((item) => (
+              <div key={item.step} className="space-y-3">
+                <div className="flex items-baseline justify-between border-b border-[#EEE9EF] pb-2">
+                  <span className="font-serif-editorial text-3xl text-[#D94F96]">
+                    {item.step}
+                  </span>
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#77717D]">
+                    {item.owner}
+                  </span>
+                </div>
+                <h3 className="font-display text-lg font-semibold text-[#18151C]">
+                  {item.title}
+                </h3>
+                <p className="text-sm text-[#6E6875] leading-relaxed">{item.desc}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* Section 7: Built for All Three Perspectives */}
+      <ThreePerspectivesPathSection />
+
+      {/* Section 8: Editorial Centered Testimonial */}
+      <EditorialTestimonialSection />
+
+      {/* Section 9: Final Pastel CTA */}
+      <section className="py-20 px-4 sm:px-6 lg:px-8 reveal-section">
+        <div className="mx-auto max-w-6xl rounded-3xl bg-cta-pastel border border-[#F2D5E4] px-6 py-16 sm:px-14 text-center space-y-5">
+          <h2 className="font-serif-editorial text-4xl sm:text-5xl lg:text-[54px] text-[#18151C] leading-[1.08]">
+            Build something that matters.
+          </h2>
+          <p className="text-base text-[#4C4752] max-w-xl mx-auto">
+            Bring students, educators, and engineering teams together around real-world
+            problems worth solving.
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
+            <Link
+              to="/login?role=student"
+              className="rounded-full bg-[#18151C] hover:bg-[#2E2935] text-white px-7 py-3 text-sm font-medium transition-colors"
+            >
+              Create Profile
+            </Link>
+          </div>
+        </div>
+      </section>
+
+      {/* Section 10: Architectural Footer */}
+      <Footer />
+    </div>
   );
 }

@@ -42,25 +42,25 @@ export function FacultyMentorshipsPage() {
       <div className="space-y-6">
         <div>
           <Badge tone="pink">Cohort Supervision</Badge>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717] mt-2">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18151C] mt-2">
             My Mentorships
           </h1>
-          <p className="text-sm text-[#525252] mt-1">
+          <p className="text-sm text-[#77717D] mt-1">
             Inspect assigned student cohorts, update project milestones, and save mentorship notes.
           </p>
         </div>
 
         {accepted.length === 0 ? (
           <div className="card-surface rounded-2xl p-10 text-center space-y-3">
-            <p className="font-display text-lg font-semibold text-[#171717]">
+            <p className="font-display text-lg font-semibold text-[#18151C]">
               No active mentorships yet
             </p>
-            <p className="text-sm text-[#525252]">
+            <p className="text-sm text-[#77717D]">
               Accept a pending request or offer mentorship on a matching industry project.
             </p>
             <Link
               to="/faculty/projects"
-              className="inline-block rounded-full bg-[#262626] text-white px-5 py-2 text-xs font-medium"
+              className="inline-block rounded-full bg-[#E96BA8] text-white px-5 py-2 text-xs font-medium"
             >
               Discover Projects
             </Link>
@@ -86,10 +86,10 @@ export function FacultyMentorshipsPage() {
                           <Badge tone="success">Active Mentorship</Badge>
                           <Badge tone="lavender">{project.domain}</Badge>
                         </div>
-                        <h2 className="font-display text-xl font-bold text-[#171717] mt-2">
+                        <h2 className="font-display text-xl font-bold text-[#18151C] mt-2">
                           {project.title}
                         </h2>
-                        <p className="text-xs text-[#525252] mt-0.5">
+                        <p className="text-xs text-[#77717D] mt-0.5">
                           {company?.name} · Duration: {project.durationLabel}
                         </p>
                       </div>
@@ -97,12 +97,12 @@ export function FacultyMentorshipsPage() {
 
                     {/* Assigned Team Members */}
                     <div className="space-y-2">
-                      <p className="text-xs font-semibold uppercase tracking-wider text-[#525252] flex items-center gap-1.5">
+                      <p className="text-xs font-semibold uppercase tracking-wider text-[#77717D] flex items-center gap-1.5">
                         <Users className="w-3.5 h-3.5" />
                         Student Team Members
                       </p>
                       {teams.length === 0 ? (
-                        <p className="text-xs text-[#525252]">
+                        <p className="text-xs text-[#77717D]">
                           Team formation pending for this project.
                         </p>
                       ) : (
@@ -114,15 +114,15 @@ export function FacultyMentorshipsPage() {
                               return (
                                 <div
                                   key={`${t.id}-${m.studentId}`}
-                                  className="rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] p-3"
+                                  className="rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] p-3"
                                 >
-                                  <p className="text-sm font-medium text-[#171717]">
+                                  <p className="text-sm font-medium text-[#18151C]">
                                     {stu.name}
                                   </p>
-                                  <p className="text-xs text-[#171717] font-medium">
+                                  <p className="text-xs text-[#D94F96] font-medium">
                                     {m.suggestedRole}
                                   </p>
-                                  <p className="text-[11px] text-[#525252] mt-0.5">
+                                  <p className="text-[11px] text-[#77717D] mt-0.5">
                                     {stu.institution}
                                   </p>
                                 </div>
@@ -134,10 +134,10 @@ export function FacultyMentorshipsPage() {
                     </div>
 
                     {/* Mentorship Note */}
-                    <div className="space-y-2 pt-2 border-t border-[#E5E5E5]">
+                    <div className="space-y-2 pt-2 border-t border-[#EEE9EF]">
                       <label
                         htmlFor={`note-${req.id}`}
-                        className="block text-xs font-medium text-[#404040]"
+                        className="block text-xs font-medium text-[#4C4752]"
                       >
                         Faculty Mentorship Note
                       </label>
@@ -152,12 +152,12 @@ export function FacultyMentorshipsPage() {
                               [req.id]: e.target.value,
                             }))
                           }
-                          className="flex-1 rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#171717]"
+                          className="flex-1 rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2 text-sm text-[#18151C]"
                         />
                         <button
                           type="button"
                           onClick={() => updateMentorshipNote(req.id, noteVal)}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#171717] text-white px-4 py-2 text-xs font-medium cursor-pointer"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#18151C] text-white px-4 py-2 text-xs font-medium cursor-pointer"
                         >
                           <Save className="w-3.5 h-3.5" />
                           Save Note

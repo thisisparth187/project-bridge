@@ -134,8 +134,8 @@ function RoleRoute({
 
 function RouteFallback() {
   return (
-    <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center p-6">
-      <div className="rounded-2xl bg-white border border-[#E5E5E5] px-6 py-4 text-sm text-[#525252]">
+    <div className="min-h-screen bg-[#FAF8FA] flex items-center justify-center p-6">
+      <div className="rounded-2xl bg-white border border-[#EEE9EF] px-6 py-4 text-sm text-[#77717D]">
         Loading workspace...
       </div>
     </div>

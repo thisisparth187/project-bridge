@@ -41,16 +41,16 @@ export function CompanyProjectsPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <Badge tone="pink">Challenge Portfolio</Badge>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717] mt-2">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18151C] mt-2">
               My Projects
             </h1>
-            <p className="text-sm text-[#525252] mt-1">
+            <p className="text-sm text-[#77717D] mt-1">
               Manage published challenges, review applicants, and track cohort milestones.
             </p>
           </div>
           <Link
             to="/company/projects/new"
-            className="inline-flex items-center gap-2 rounded-full bg-[#262626] hover:bg-[#171717] text-white px-5 py-2.5 text-sm font-medium pill-shadow self-start sm:self-auto"
+            className="inline-flex items-center gap-2 rounded-full bg-[#E96BA8] hover:bg-[#D94F96] text-white px-5 py-2.5 text-sm font-medium pill-shadow self-start sm:self-auto"
           >
             <PlusCircle className="w-4 h-4" />
             Post a Project
@@ -60,17 +60,17 @@ export function CompanyProjectsPage() {
         {/* Search */}
         <div className="card-surface rounded-2xl p-4 sm:p-5 space-y-3">
           <div className="relative">
-            <Search className="w-4 h-4 text-[#525252] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <Search className="w-4 h-4 text-[#77717D] absolute left-3.5 top-1/2 -translate-y-1/2" />
             <input
               type="search"
               aria-label="Search company projects"
               value={query}
               onChange={(e) => setQuery(e.target.value)}
               placeholder="Search your projects by title, domain, or skill..."
-              className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] pl-10 pr-4 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+              className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] pl-10 pr-4 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
             />
           </div>
-          <div className="flex items-center justify-between text-xs text-[#525252]">
+          <div className="flex items-center justify-between text-xs text-[#77717D]">
             <span>
               Showing {filteredProjects.length} of {companyProjects.length} company projects
             </span>
@@ -78,7 +78,7 @@ export function CompanyProjectsPage() {
               <button
                 type="button"
                 onClick={() => setQuery('')}
-                className="font-medium text-[#171717] hover:underline cursor-pointer"
+                className="font-medium text-[#D94F96] hover:underline cursor-pointer"
               >
                 Clear search
               </button>
@@ -88,16 +88,16 @@ export function CompanyProjectsPage() {
 
         {filteredProjects.length === 0 ? (
           <div className="card-surface rounded-2xl p-12 text-center space-y-3">
-            <p className="font-display text-lg font-semibold text-[#171717]">
+            <p className="font-display text-lg font-semibold text-[#18151C]">
               No matching projects found
             </p>
-            <p className="text-sm text-[#525252]">
+            <p className="text-sm text-[#77717D]">
               Try clearing your search query to view all published company projects.
             </p>
             <button
               type="button"
               onClick={() => setQuery('')}
-              className="rounded-full bg-[#262626] text-white px-5 py-2 text-xs font-medium cursor-pointer"
+              className="rounded-full bg-[#E96BA8] text-white px-5 py-2 text-xs font-medium cursor-pointer"
             >
               Reset Search
             </button>

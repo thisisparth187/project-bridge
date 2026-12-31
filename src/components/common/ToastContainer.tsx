@@ -22,26 +22,26 @@ export function ToastContainer() {
           toast.tone === 'warning'
             ? 'text-amber-600'
             : toast.tone === 'info'
-              ? 'text-[#404040]'
+              ? 'text-[#7E67C8]'
               : 'text-emerald-600';
 
         return (
           <div
             key={toast.id}
-            className="pointer-events-auto flex items-start gap-3 rounded-2xl bg-white border border-[#E5E5E5] px-4 py-3 shadow-lg"
+            className="pointer-events-auto flex items-start gap-3 rounded-2xl bg-white border border-[#EEE9EF] px-4 py-3 shadow-lg"
           >
             <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${iconColor}`} />
             <div className="flex-1 min-w-0">
-              <p className="text-sm font-medium text-[#171717]">{toast.title}</p>
+              <p className="text-sm font-medium text-[#18151C]">{toast.title}</p>
               {toast.description && (
-                <p className="text-xs text-[#525252] mt-0.5">{toast.description}</p>
+                <p className="text-xs text-[#77717D] mt-0.5">{toast.description}</p>
               )}
             </div>
             <button
               type="button"
               onClick={() => dismissToast(toast.id)}
               aria-label="Dismiss notification"
-              className="text-[#525252] hover:text-[#171717] p-0.5"
+              className="text-[#77717D] hover:text-[#18151C] p-0.5"
             >
               <X className="w-3.5 h-3.5" />
             </button>

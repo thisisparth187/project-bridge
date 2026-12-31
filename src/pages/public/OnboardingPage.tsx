@@ -67,7 +67,7 @@ export function OnboardingPage() {
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-2xl card-surface rounded-2xl p-6 sm:p-8 bg-white space-y-6">
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#171717]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D94F96]">
               Quick Workspace Setup
             </p>
             <div className="flex gap-1.5">
@@ -78,8 +78,8 @@ export function OnboardingPage() {
                   onClick={() => setLocalRole(r)}
                   className={`rounded-full px-3 py-1 text-xs font-medium capitalize cursor-pointer ${
                     role === r
-                      ? 'bg-[#171717] text-white'
-                      : 'bg-[#FAFAFA] text-[#525252] border border-[#E5E5E5]'
+                      ? 'bg-[#18151C] text-white'
+                      : 'bg-[#FAF8FA] text-[#77717D] border border-[#EEE9EF]'
                   }`}
                 >
                   {r}
@@ -91,10 +91,10 @@ export function OnboardingPage() {
           {role === 'student' && (
             <div className="space-y-4">
               <div>
-                <h1 className="font-display text-2xl font-bold text-[#171717]">
+                <h1 className="font-display text-2xl font-bold text-[#18151C]">
                   Confirm Your Core Skills, {activeStudent.name.split(' ')[0]}
                 </h1>
-                <p className="text-sm text-[#525252] mt-1">
+                <p className="text-sm text-[#77717D] mt-1">
                   Select skills you want included in your compatibility and team-formation
                   calculations. You can adjust exact 0–100 proficiencies inside your profile.
                 </p>
@@ -109,8 +109,8 @@ export function OnboardingPage() {
                       onClick={() => toggleSkill(sk.name)}
                       className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#F4F4F5] border-[#E5E5E5] text-[#171717]'
-                          : 'bg-[#FAFAFA] border-[#E5E5E5] text-[#404040] hover:bg-white'
+                          ? 'bg-[#FCE4EF] border-[#F7D6E6] text-[#B83B7B]'
+                          : 'bg-[#FAF8FA] border-[#EEE9EF] text-[#5B5561] hover:bg-white'
                       }`}
                     >
                       {active && <CheckCircle2 className="w-3.5 h-3.5" />}
@@ -125,17 +125,17 @@ export function OnboardingPage() {
           {role === 'company' && (
             <div className="space-y-4">
               <div>
-                <h1 className="font-display text-2xl font-bold text-[#171717]">
+                <h1 className="font-display text-2xl font-bold text-[#18151C]">
                   Configure Organization Context
                 </h1>
-                <p className="text-sm text-[#525252] mt-1">
+                <p className="text-sm text-[#77717D] mt-1">
                   Confirm your industry focus before publishing challenges or reviewing applicants.
                 </p>
               </div>
               <div>
                 <label
                   htmlFor="onboard-industry"
-                  className="block text-xs font-medium text-[#404040] mb-1"
+                  className="block text-xs font-medium text-[#4C4752] mb-1"
                 >
                   Primary Industry Sector
                 </label>
@@ -144,7 +144,7 @@ export function OnboardingPage() {
                   type="text"
                   value={industry}
                   onChange={(e) => setIndustry(e.target.value)}
-                  className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717]"
+                  className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
                 />
               </div>
             </div>
@@ -153,10 +153,10 @@ export function OnboardingPage() {
           {role === 'faculty' && (
             <div className="space-y-4">
               <div>
-                <h1 className="font-display text-2xl font-bold text-[#171717]">
+                <h1 className="font-display text-2xl font-bold text-[#18151C]">
                   Set Mentorship Availability
                 </h1>
-                <p className="text-sm text-[#525252] mt-1">
+                <p className="text-sm text-[#77717D] mt-1">
                   Let partner companies and student cohorts know your mentorship capacity.
                 </p>
               </div>
@@ -170,8 +170,8 @@ export function OnboardingPage() {
                     onClick={() => setAvailability(opt)}
                     className={`rounded-xl border p-3 text-xs font-medium cursor-pointer ${
                       availability === opt
-                        ? 'bg-[#F4F4F5] border-[#E5E5E5] text-[#171717]'
-                        : 'bg-[#FAFAFA] border-[#E5E5E5] text-[#404040]'
+                        ? 'bg-[#FCE4EF] border-[#F7D6E6] text-[#B83B7B]'
+                        : 'bg-[#FAF8FA] border-[#EEE9EF] text-[#5B5561]'
                     }`}
                   >
                     {opt}
@@ -181,11 +181,11 @@ export function OnboardingPage() {
             </div>
           )}
 
-          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E5E5E5]">
+          <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#EEE9EF]">
             <button
               type="button"
               onClick={handleComplete}
-              className="inline-flex items-center gap-2 rounded-full bg-[#262626] hover:bg-[#171717] text-white px-6 py-2.5 text-sm font-medium pill-shadow cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#E96BA8] hover:bg-[#D94F96] text-white px-6 py-2.5 text-sm font-medium pill-shadow cursor-pointer"
             >
               Enter {role.charAt(0).toUpperCase() + role.slice(1)} Workspace
               <ArrowRight className="w-4 h-4" />

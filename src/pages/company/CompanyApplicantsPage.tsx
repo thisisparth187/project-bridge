@@ -59,7 +59,7 @@ export function CompanyApplicantsPage() {
         {focusedProject && (
           <Link
             to={`/company/projects/${focusedProject.id}`}
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#525252] hover:text-[#171717]"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#77717D] hover:text-[#18151C]"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to {focusedProject.title}
@@ -69,10 +69,10 @@ export function CompanyApplicantsPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <Badge tone="lavender">Talent Review</Badge>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717] mt-2">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18151C] mt-2">
               {focusedProject ? `Applicants · ${focusedProject.title}` : 'All Applicants'}
             </h1>
-            <p className="text-sm text-[#525252] mt-1">
+            <p className="text-sm text-[#77717D] mt-1">
               Review student skill compatibility, inspect profiles, and update selection status.
             </p>
           </div>
@@ -82,7 +82,7 @@ export function CompanyApplicantsPage() {
               aria-label="Filter applicants by project"
               value={filterProjectId}
               onChange={(e) => setFilterProjectId(e.target.value)}
-              className="rounded-xl border border-[#E5E5E5] bg-white px-3.5 py-2 text-xs font-medium text-[#171717]"
+              className="rounded-xl border border-[#EEE9EF] bg-white px-3.5 py-2 text-xs font-medium text-[#18151C]"
             >
               <option value="all">All {activeCompany.name} Projects</option>
               {companyProjects.map((p) => (
@@ -95,7 +95,7 @@ export function CompanyApplicantsPage() {
         </div>
 
         {visibleApplications.length === 0 ? (
-          <div className="card-surface rounded-2xl p-10 text-center text-sm text-[#525252]">
+          <div className="card-surface rounded-2xl p-10 text-center text-sm text-[#77717D]">
             No student applications match the selected project filter yet.
           </div>
         ) : (
@@ -114,10 +114,10 @@ export function CompanyApplicantsPage() {
                 >
                   <div className="space-y-2 min-w-0">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#F4F4F5] text-xs font-bold text-[#171717]">
+                      <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#FCE4EF] text-xs font-bold text-[#B83B7B]">
                         {student.avatarInitials}
                       </span>
-                      <p className="font-display text-base font-semibold text-[#171717]">
+                      <p className="font-display text-base font-semibold text-[#18151C]">
                         {student.name}
                       </p>
                       <Badge tone={getApplicationStatusTone(app.status)}>
@@ -126,16 +126,16 @@ export function CompanyApplicantsPage() {
                       <Badge tone="pink">{compat.compatibilityScore}% Match</Badge>
                     </div>
 
-                    <p className="text-xs text-[#525252]">
+                    <p className="text-xs text-[#77717D]">
                       {student.institution} · Applied {app.appliedAt} for{' '}
-                      <span className="font-medium text-[#171717]">{project.title}</span>
+                      <span className="font-medium text-[#18151C]">{project.title}</span>
                     </p>
 
                     <div className="flex flex-wrap gap-1.5">
                       {student.skills.slice(0, 5).map((sk) => (
                         <span
                           key={sk.skillName}
-                          className="rounded-full bg-[#FAFAFA] border border-[#E5E5E5] px-2.5 py-0.5 text-xs text-[#404040]"
+                          className="rounded-full bg-[#FAF8FA] border border-[#EEE9EF] px-2.5 py-0.5 text-xs text-[#4C4752]"
                         >
                           {sk.skillName} · {sk.proficiency}
                         </span>
@@ -153,7 +153,7 @@ export function CompanyApplicantsPage() {
                           matchScore: compat.compatibilityScore,
                         })
                       }
-                      className="inline-flex items-center gap-1 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:bg-white px-3.5 py-1.5 text-xs font-medium text-[#171717] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#EEE9EF] bg-[#FAF8FA] hover:bg-white px-3.5 py-1.5 text-xs font-medium text-[#18151C] cursor-pointer"
                     >
                       <Eye className="w-3.5 h-3.5" />
                       View Profile
@@ -162,7 +162,7 @@ export function CompanyApplicantsPage() {
                     <button
                       type="button"
                       onClick={() => updateApplicantStatus(app.id, 'Shortlisted')}
-                      className="rounded-full bg-[#F4F4F5] hover:bg-[#E5E5E5] text-[#171717] px-3.5 py-1.5 text-xs font-medium cursor-pointer"
+                      className="rounded-full bg-[#FCE4EF] hover:bg-[#F7D6E6] text-[#B83B7B] px-3.5 py-1.5 text-xs font-medium cursor-pointer"
                     >
                       Shortlist
                     </button>
@@ -204,22 +204,22 @@ export function CompanyApplicantsPage() {
       >
         {inspecting && (
           <div className="space-y-4">
-            <p className="text-sm text-[#404040] leading-relaxed">
+            <p className="text-sm text-[#4C4752] leading-relaxed">
               {inspecting.student.bio}
             </p>
-            <div className="text-xs text-[#525252]">
-              <strong className="text-[#171717]">Degree:</strong>{' '}
+            <div className="text-xs text-[#77717D]">
+              <strong className="text-[#18151C]">Degree:</strong>{' '}
               {inspecting.student.degree} ({inspecting.student.year})
             </div>
             <div className="space-y-2.5 pt-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-[#525252]">
+              <p className="text-xs font-semibold uppercase tracking-wider text-[#77717D]">
                 Verified Skill Profile
               </p>
               {inspecting.student.skills.map((sk) => (
                 <div key={sk.skillName} className="space-y-1">
                   <div className="flex justify-between text-xs">
-                    <span className="font-medium text-[#171717]">{sk.skillName}</span>
-                    <span className="text-[#525252]">{sk.proficiency}/100</span>
+                    <span className="font-medium text-[#18151C]">{sk.skillName}</span>
+                    <span className="text-[#77717D]">{sk.proficiency}/100</span>
                   </div>
                   <ProgressBar value={sk.proficiency} heightClass="h-1.5" />
                 </div>

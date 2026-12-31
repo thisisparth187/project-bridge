@@ -1,4 +1,4 @@
-import { ArrowRight, Check, X } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import type { ApplicationStatus, Company, DifficultyBreakdown, Project } from '../../types/domain';
 import { Badge } from '../common/Badge';
@@ -15,133 +15,104 @@ interface ProjectCardProps {
   ctaLabel?: string;
   layout?: 'grid' | 'list';
   applicantCount?: number;
-  /** Skills the viewer already has for this project (labelled, not colour alone). */
-  matchedSkills?: string[];
-  /** Skills the viewer is missing or below target on. */
-  missingSkills?: string[];
 }
 
 export function ProjectCard({
   project,
   company,
   compatibilityScore,
-  compatibilityLabel = 'match',
+  compatibilityLabel = 'Fit',
   difficulty,
   applicationStatus,
   to,
-  ctaLabel = 'View project',
+  ctaLabel = 'Open brief',
   layout = 'grid',
   applicantCount,
-  matchedSkills,
-  missingSkills,
 }: ProjectCardProps) {
   const isList = layout === 'list';
-  const hasSkillSplit =
-    (matchedSkills && matchedSkills.length > 0) ||
-    (missingSkills && missingSkills.length > 0);
 
   return (
     <article
-      className={`card-surface card-surface-interactive flex min-w-0 p-5 sm:p-6 ${
-        isList
-          ? 'flex-col gap-5 md:flex-row md:items-center md:justify-between'
-          : 'flex-col justify-between gap-5'
+      className={`card-surface card-surface-interactive rounded-xl p-6 flex ${
+        isList ? 'flex-col md:flex-row md:items-center md:justify-between gap-6' : 'flex-col justify-between gap-5'
       }`}
     >
-      <div className={isList ? 'min-w-0 flex-1' : ''}>
+      <div className={isList ? 'flex-1 min-w-0' : ''}>
+        {/* Top row: company text & quiet metric */}
         <div className="flex items-start justify-between gap-4">
-          <p className="min-w-0 truncate text-sm font-medium text-[var(--ink-3)]">
-            {company?.name ?? 'Partner organisation'} · {project.domain}
-          </p>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="min-w-0">
+            <p className="text-xs font-medium text-[#6E6875] truncate">
+              {company?.name ?? 'Partner Organization'}
+              <span className="mx-2 text-[#D5CDD8]">/</span>
+              <span>{project.domain}</span>
+            </p>
+          </div>
+
+          <div className="flex items-center gap-2 shrink-0">
             {applicationStatus && (
               <Badge tone={getApplicationStatusTone(applicationStatus)}>
                 {applicationStatus}
               </Badge>
             )}
             {compatibilityScore !== undefined && (
-              <span className="text-sm font-semibold tabular-nums text-[var(--ink)]">
+              <span className="text-xs font-semibold tabular-nums text-[#D94F96]">
                 {compatibilityScore}% {compatibilityLabel}
               </span>
             )}
           </div>
         </div>
 
-        <h3 className="mt-2 text-lg font-semibold leading-snug text-[var(--ink)]">
+        {/* Title & Summary */}
+        <div className="mt-3">
           <Link
             to={to}
-            className="rounded-sm transition-colors duration-150 hover:underline hover:underline-offset-4"
+            className="font-display text-lg font-semibold text-[#18151C] hover:text-[#D94F96] transition-colors line-clamp-2"
           >
             {project.title}
           </Link>
-        </h3>
-        <p className="mt-1.5 line-clamp-2 text-[15px] leading-relaxed text-[var(--ink-2)]">
-          {project.summary}
-        </p>
-
-        {hasSkillSplit ? (
-          <div className="mt-4 space-y-2">
-            {matchedSkills && matchedSkills.length > 0 && (
-              <p className="flex flex-wrap items-center gap-1.5 text-sm">
-                <span className="font-medium text-[var(--ink-2)]">You have:</span>
-                {matchedSkills.slice(0, 4).map((skill) => (
-                  <Badge key={skill} tone="success">
-                    <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                    {skill}
-                  </Badge>
-                ))}
-              </p>
-            )}
-            {missingSkills && missingSkills.length > 0 && (
-              <p className="flex flex-wrap items-center gap-1.5 text-sm">
-                <span className="font-medium text-[var(--ink-2)]">Missing:</span>
-                {missingSkills.slice(0, 4).map((skill) => (
-                  <Badge key={skill} tone="danger">
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    {skill}
-                  </Badge>
-                ))}
-              </p>
-            )}
-          </div>
-        ) : (
-          <p className="mt-4 text-sm leading-relaxed text-[var(--ink-2)]">
-            <span className="font-medium text-[var(--ink-3)]">Skills needed: </span>
-            {project.requiredSkills.slice(0, 4).map((r) => r.skillName).join(', ')}
-            {project.requiredSkills.length > 4 &&
-              `, +${project.requiredSkills.length - 4} more`}
+          <p className="mt-2 text-sm text-[#6E6875] line-clamp-2 leading-relaxed">
+            {project.summary}
           </p>
-        )}
+        </div>
+
+        {/* Clean plain-text skill row */}
+        <p className="mt-4 text-xs text-[#4C4752] leading-relaxed">
+          <span className="text-[#948D9A] mr-2">Skills:</span>
+          {project.requiredSkills.slice(0, 4).map((r) => r.skillName).join(' · ')}
+          {project.requiredSkills.length > 4 && (
+            <span className="text-[#948D9A]"> +{project.requiredSkills.length - 4} more</span>
+          )}
+        </p>
       </div>
 
+      {/* Footer metadata & link */}
       <div
-        className={`flex flex-wrap items-center justify-between gap-3 border-t border-[var(--line)] pt-4 ${
+        className={`flex items-center justify-between gap-3 ${
           isList
-            ? 'md:flex-col md:items-end md:justify-center md:border-t-0 md:pt-0'
-            : ''
+            ? 'md:flex-col md:items-end md:justify-center shrink-0 pt-4 md:pt-0 border-t md:border-t-0 border-[#EEE9EF]'
+            : 'pt-4 border-t border-[#EEE9EF]'
         }`}
       >
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-[var(--ink-3)]">
+        <div className="flex flex-wrap items-center gap-2.5 text-xs text-[#6E6875]">
           <span>{project.durationLabel}</span>
-          <span>
-            Team of {project.teamSizeMin}–{project.teamSizeMax}
-          </span>
+          <span className="text-[#D5CDD8]" aria-hidden="true">|</span>
           <Badge tone={getDifficultyTone(difficulty.tier)}>
-            {difficulty.tier} difficulty
+            {difficulty.tier} · {difficulty.score}
           </Badge>
           {applicantCount !== undefined && (
-            <span>
-              {applicantCount} {applicantCount === 1 ? 'applicant' : 'applicants'}
-            </span>
+            <>
+              <span className="text-[#D5CDD8]" aria-hidden="true">|</span>
+              <span>{applicantCount} applicants</span>
+            </>
           )}
         </div>
 
         <Link
           to={to}
-          className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-md px-2 text-sm font-semibold text-[var(--ink)] transition-colors duration-150 hover:bg-[var(--ground-2)]"
+          className="inline-flex items-center gap-1 text-xs font-semibold text-[#18151C] hover:text-[#D94F96] transition-colors shrink-0 group"
         >
-          {ctaLabel}
-          <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          <span>{ctaLabel}</span>
+          <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
         </Link>
       </div>
     </article>

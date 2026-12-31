@@ -48,16 +48,16 @@ export function StudentApplicationsPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <Badge tone="lavender">Applications & Milestones</Badge>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717] mt-2">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18151C] mt-2">
               My Applications
             </h1>
-            <p className="text-sm text-[#525252] mt-1">
+            <p className="text-sm text-[#77717D] mt-1">
               Track your submitted industry challenge applications and update milestones on active cohorts.
             </p>
           </div>
           <Link
             to="/student/projects"
-            className="rounded-full bg-[#262626] hover:bg-[#171717] text-white px-5 py-2 text-xs font-medium pill-shadow self-start sm:self-auto"
+            className="rounded-full bg-[#E96BA8] hover:bg-[#D94F96] text-white px-5 py-2 text-xs font-medium pill-shadow self-start sm:self-auto"
           >
             Find More Projects
           </Link>
@@ -65,15 +65,15 @@ export function StudentApplicationsPage() {
 
         {myApps.length === 0 ? (
           <div className="card-surface rounded-2xl p-10 text-center space-y-3">
-            <p className="font-display text-lg font-semibold text-[#171717]">
+            <p className="font-display text-lg font-semibold text-[#18151C]">
               No applications submitted yet
             </p>
-            <p className="text-sm text-[#525252]">
+            <p className="text-sm text-[#77717D]">
               Explore industry challenges to view your skill-gap breakdown and submit an application.
             </p>
             <Link
               to="/student/projects"
-              className="inline-block rounded-full bg-[#171717] text-white px-5 py-2 text-xs font-medium"
+              className="inline-block rounded-full bg-[#18151C] text-white px-5 py-2 text-xs font-medium"
             >
               Explore Projects
             </Link>
@@ -97,26 +97,26 @@ export function StudentApplicationsPage() {
                         {app.status}
                       </Badge>
                       <Badge tone="pink">{compat.compatibilityScore}% Match</Badge>
-                      <span className="text-xs text-[#525252]">Applied {app.appliedAt}</span>
+                      <span className="text-xs text-[#77717D]">Applied {app.appliedAt}</span>
                     </div>
                     <Link
                       to={`/student/projects/${project.id}`}
-                      className="block font-display text-lg font-semibold text-[#171717] hover:text-[#171717]"
+                      className="block font-display text-lg font-semibold text-[#18151C] hover:text-[#D94F96]"
                     >
                       {project.title}
                     </Link>
-                    <p className="text-xs text-[#525252]">
+                    <p className="text-xs text-[#77717D]">
                       {company?.name} · {project.domain} · Role fit: {compat.recommendedRole}
                     </p>
                     {app.note && (
-                      <p className="text-xs text-[#404040] pt-1">Note: {app.note}</p>
+                      <p className="text-xs text-[#5B5561] pt-1">Note: {app.note}</p>
                     )}
                   </div>
 
                   <div className="flex items-center gap-2 shrink-0">
                     <Link
                       to={`/student/projects/${project.id}`}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#E5E5E5] bg-[#FAFAFA] hover:bg-[#F4F4F5] px-4 py-2 text-xs font-medium text-[#171717]"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#EEE9EF] bg-[#FAF8FA] hover:bg-[#FCE4EF] px-4 py-2 text-xs font-medium text-[#18151C]"
                     >
                       View Details
                       <ArrowUpRight className="w-3.5 h-3.5" />
@@ -125,7 +125,7 @@ export function StudentApplicationsPage() {
                       type="button"
                       onClick={() => withdrawApplication(app.id)}
                       aria-label={`Withdraw application for ${project.title}`}
-                      className="inline-flex items-center gap-1 rounded-full border border-[#E5E5E5] hover:border-[#FECACA] hover:bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#525252] hover:text-[#B91C1C] cursor-pointer"
+                      className="inline-flex items-center gap-1 rounded-full border border-[#EEE9EF] hover:border-[#FECACA] hover:bg-[#FEF2F2] px-3 py-2 text-xs font-medium text-[#77717D] hover:text-[#B91C1C] cursor-pointer"
                     >
                       <Trash2 className="w-3.5 h-3.5" />
                       Withdraw
@@ -140,7 +140,7 @@ export function StudentApplicationsPage() {
         {/* Active Project Milestone Progress */}
         {activeProjectIds.length > 0 && (
           <section className="space-y-4">
-            <h2 className="font-display text-xl font-semibold text-[#171717]">
+            <h2 className="font-display text-xl font-semibold text-[#18151C]">
               Active Project Milestones
             </h2>
             {activeProjectIds.map((pid) => {
@@ -149,7 +149,7 @@ export function StudentApplicationsPage() {
               if (!proj || ms.length === 0) return null;
               return (
                 <div key={pid} className="space-y-2">
-                  <p className="text-sm font-semibold text-[#171717]">{proj.title}</p>
+                  <p className="text-sm font-semibold text-[#18151C]">{proj.title}</p>
                   <ProjectProgressPanel
                     milestones={ms}
                     editable

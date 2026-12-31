@@ -72,10 +72,10 @@ export function StudentProfilePage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <Badge tone="pink">Student Skill Profile</Badge>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717] mt-2">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18151C] mt-2">
               My Skills & Profile
             </h1>
-            <p className="text-sm text-[#525252] mt-1">
+            <p className="text-sm text-[#77717D] mt-1">
               Adjusting your proficiencies immediately recalculates project compatibility across the platform.
             </p>
           </div>
@@ -85,7 +85,7 @@ export function StudentProfilePage() {
               aria-label="Switch active demo student profile"
               value={activeStudent.id}
               onChange={(e) => setActiveStudentId(e.target.value)}
-              className="rounded-xl border border-[#E5E5E5] bg-white px-3 py-2 text-xs font-medium text-[#171717]"
+              className="rounded-xl border border-[#EEE9EF] bg-white px-3 py-2 text-xs font-medium text-[#18151C]"
             >
               {state.students.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -96,7 +96,7 @@ export function StudentProfilePage() {
 
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-full bg-[#262626] hover:bg-[#171717] text-white px-5 py-2.5 text-sm font-medium pill-shadow cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#E96BA8] hover:bg-[#D94F96] text-white px-5 py-2.5 text-sm font-medium pill-shadow cursor-pointer"
             >
               <Save className="w-4 h-4" />
               Save Profile
@@ -107,12 +107,12 @@ export function StudentProfilePage() {
         <div className="grid gap-6 lg:grid-cols-12">
           {/* Basic Info */}
           <div className="lg:col-span-5 card-surface rounded-2xl p-6 space-y-4">
-            <h2 className="font-display text-lg font-semibold text-[#171717]">
+            <h2 className="font-display text-lg font-semibold text-[#18151C]">
               Academic Details
             </h2>
 
             <div>
-              <label htmlFor="stu-name" className="block text-xs font-medium text-[#404040] mb-1">
+              <label htmlFor="stu-name" className="block text-xs font-medium text-[#4C4752] mb-1">
                 Full Name
               </label>
               <input
@@ -121,12 +121,12 @@ export function StudentProfilePage() {
                 required
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#171717]"
+                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2 text-sm text-[#18151C]"
               />
             </div>
 
             <div>
-              <label htmlFor="stu-inst" className="block text-xs font-medium text-[#404040] mb-1">
+              <label htmlFor="stu-inst" className="block text-xs font-medium text-[#4C4752] mb-1">
                 Institution
               </label>
               <input
@@ -135,13 +135,13 @@ export function StudentProfilePage() {
                 required
                 value={institution}
                 onChange={(e) => setInstitution(e.target.value)}
-                className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#171717]"
+                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2 text-sm text-[#18151C]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="stu-deg" className="block text-xs font-medium text-[#404040] mb-1">
+                <label htmlFor="stu-deg" className="block text-xs font-medium text-[#4C4752] mb-1">
                   Degree
                 </label>
                 <input
@@ -149,11 +149,11 @@ export function StudentProfilePage() {
                   type="text"
                   value={degree}
                   onChange={(e) => setDegree(e.target.value)}
-                  className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#171717]"
+                  className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2 text-sm text-[#18151C]"
                 />
               </div>
               <div>
-                <label htmlFor="stu-year" className="block text-xs font-medium text-[#404040] mb-1">
+                <label htmlFor="stu-year" className="block text-xs font-medium text-[#4C4752] mb-1">
                   Academic Year
                 </label>
                 <input
@@ -161,13 +161,13 @@ export function StudentProfilePage() {
                   type="text"
                   value={year}
                   onChange={(e) => setYear(e.target.value)}
-                  className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#171717]"
+                  className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2 text-sm text-[#18151C]"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="stu-port" className="block text-xs font-medium text-[#404040] mb-1">
+              <label htmlFor="stu-port" className="block text-xs font-medium text-[#4C4752] mb-1">
                 Portfolio URL
               </label>
               <input
@@ -175,13 +175,13 @@ export function StudentProfilePage() {
                 type="text"
                 value={portfolioUrl}
                 onChange={(e) => setPortfolioUrl(e.target.value)}
-                className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#171717]"
+                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2 text-sm text-[#18151C]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-3">
               <div>
-                <label htmlFor="stu-li" className="block text-xs font-medium text-[#404040] mb-1">
+                <label htmlFor="stu-li" className="block text-xs font-medium text-[#4C4752] mb-1">
                   LinkedIn URL
                 </label>
                 <input
@@ -190,11 +190,11 @@ export function StudentProfilePage() {
                   value={linkedinUrl}
                   onChange={(e) => setLinkedinUrl(e.target.value)}
                   placeholder="https://linkedin.com/in/..."
-                  className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2 text-sm text-[#171717]"
+                  className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2 text-sm text-[#18151C]"
                 />
               </div>
               <div>
-                <label htmlFor="stu-gh" className="block text-xs font-medium text-[#404040] mb-1">
+                <label htmlFor="stu-gh" className="block text-xs font-medium text-[#4C4752] mb-1">
                   GitHub URL
                 </label>
                 <input
@@ -203,13 +203,13 @@ export function StudentProfilePage() {
                   value={githubUrl}
                   onChange={(e) => setGithubUrl(e.target.value)}
                   placeholder="https://github.com/..."
-                  className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2 text-sm text-[#171717]"
+                  className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2 text-sm text-[#18151C]"
                 />
               </div>
             </div>
 
             <div>
-              <label htmlFor="stu-resume-file" className="block text-xs font-medium text-[#404040] mb-1">
+              <label htmlFor="stu-resume-file" className="block text-xs font-medium text-[#4C4752] mb-1">
                 Resume File ({resumeFileName || 'None attached'})
               </label>
               <input
@@ -220,12 +220,12 @@ export function StudentProfilePage() {
                   const f = e.target.files?.[0];
                   if (f) setResumeFileName(f.name);
                 }}
-                className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2 text-xs text-[#404040] file:mr-3 file:rounded-full file:border-0 file:bg-[#F4F4F5] file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#171717]"
+                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2 text-xs text-[#4C4752] file:mr-3 file:rounded-full file:border-0 file:bg-[#FCE4EF] file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#B83B7B]"
               />
             </div>
 
             <div>
-              <label htmlFor="stu-bio" className="block text-xs font-medium text-[#404040] mb-1">
+              <label htmlFor="stu-bio" className="block text-xs font-medium text-[#4C4752] mb-1">
                 Summary Bio
               </label>
               <textarea
@@ -233,7 +233,7 @@ export function StudentProfilePage() {
                 rows={3}
                 value={bio}
                 onChange={(e) => setBio(e.target.value)}
-                className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#171717]"
+                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2 text-sm text-[#18151C]"
               />
             </div>
           </div>
@@ -241,21 +241,21 @@ export function StudentProfilePage() {
           {/* Skills & Proficiencies */}
           <div className="lg:col-span-7 card-surface rounded-2xl p-6 space-y-5">
             <div>
-              <h2 className="font-display text-lg font-semibold text-[#171717]">
+              <h2 className="font-display text-lg font-semibold text-[#18151C]">
                 Skill Proficiencies (0–100)
               </h2>
-              <p className="text-xs text-[#525252] mt-0.5">
+              <p className="text-xs text-[#77717D] mt-0.5">
                 Used by the weighted compatibility and skill-gap engine.
               </p>
             </div>
 
             {/* Add new skill */}
-            <div className="flex flex-col sm:flex-row gap-2.5 rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] p-3">
+            <div className="flex flex-col sm:flex-row gap-2.5 rounded-xl bg-[#FAF8FA] border border-[#EEE9EF] p-3">
               <select
                 aria-label="Choose skill to add"
                 value={newSkillName}
                 onChange={(e) => setNewSkillName(e.target.value)}
-                className="flex-1 rounded-lg border border-[#E5E5E5] bg-white px-3 py-2 text-xs text-[#171717]"
+                className="flex-1 rounded-lg border border-[#EEE9EF] bg-white px-3 py-2 text-xs text-[#18151C]"
               >
                 <option value="">Select skill to add...</option>
                 {availableSkillsToAdd.map((s) => (
@@ -265,7 +265,7 @@ export function StudentProfilePage() {
                 ))}
               </select>
               <div className="flex items-center gap-2">
-                <span className="text-xs text-[#525252] whitespace-nowrap">
+                <span className="text-xs text-[#77717D] whitespace-nowrap">
                   Level: {newSkillProf}
                 </span>
                 <input
@@ -276,14 +276,14 @@ export function StudentProfilePage() {
                   aria-label="New skill proficiency"
                   value={newSkillProf}
                   onChange={(e) => setNewSkillProf(Number(e.target.value))}
-                  className="w-24 accent-[#262626]"
+                  className="w-24 accent-[#E96BA8]"
                 />
               </div>
               <button
                 type="button"
                 onClick={handleAddSkill}
                 disabled={!newSkillName}
-                className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#171717] text-white px-3.5 py-2 text-xs font-medium disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#18151C] text-white px-3.5 py-2 text-xs font-medium disabled:opacity-40 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add
@@ -295,14 +295,14 @@ export function StudentProfilePage() {
               {skills.map((sk) => (
                 <div
                   key={sk.skillName}
-                  className="rounded-xl border border-[#E5E5E5] bg-white p-3.5 space-y-2"
+                  className="rounded-xl border border-[#EEE9EF] bg-white p-3.5 space-y-2"
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-[#171717]">
+                    <span className="text-sm font-medium text-[#18151C]">
                       {sk.skillName}
                     </span>
                     <div className="flex items-center gap-3">
-                      <span className="text-xs font-semibold text-[#171717]">
+                      <span className="text-xs font-semibold text-[#D94F96]">
                         {sk.proficiency}/100
                       </span>
                       <button
@@ -313,7 +313,7 @@ export function StudentProfilePage() {
                           )
                         }
                         aria-label={`Remove ${sk.skillName}`}
-                        className="text-[#525252] hover:text-[#B91C1C]"
+                        className="text-[#77717D] hover:text-[#B91C1C]"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
@@ -338,7 +338,7 @@ export function StudentProfilePage() {
                           )
                         );
                       }}
-                      className="w-28 accent-[#262626]"
+                      className="w-28 accent-[#E96BA8]"
                     />
                   </div>
                 </div>

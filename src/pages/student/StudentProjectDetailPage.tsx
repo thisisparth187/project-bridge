@@ -96,15 +96,15 @@ export function StudentProjectDetailPage() {
     return (
       <WorkspaceLayout role="student">
         <div className="card-surface rounded-2xl p-10 text-center space-y-3">
-          <h1 className="font-display text-xl font-bold text-[#171717]">
+          <h1 className="font-display text-xl font-bold text-[#18151C]">
             Project Not Found
           </h1>
-          <p className="text-sm text-[#525252]">
+          <p className="text-sm text-[#77717D]">
             The requested project ID could not be resolved in the local demo dataset.
           </p>
           <Link
             to="/student/projects"
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#262626] text-white px-5 py-2 text-xs font-medium"
+            className="inline-flex items-center gap-1.5 rounded-full bg-[#E96BA8] text-white px-5 py-2 text-xs font-medium"
           >
             <ArrowLeft className="w-3.5 h-3.5" />
             Back to Explore Projects
@@ -121,19 +121,19 @@ export function StudentProjectDetailPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <Link
             to="/student/projects"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#525252] hover:text-[#171717]"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#77717D] hover:text-[#18151C]"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Explore Projects
           </Link>
 
-          <div className="flex items-center gap-2 rounded-full bg-white border border-[#E5E5E5] px-3.5 py-1.5 text-xs">
-            <span className="text-[#525252]">Viewing compatibility as:</span>
+          <div className="flex items-center gap-2 rounded-full bg-white border border-[#EEE9EF] px-3.5 py-1.5 text-xs">
+            <span className="text-[#77717D]">Viewing compatibility as:</span>
             <select
               aria-label="Switch student profile to compare compatibility"
               value={activeStudent.id}
               onChange={(e) => setActiveStudentId(e.target.value)}
-              className="font-semibold text-[#171717] bg-transparent focus:outline-none cursor-pointer"
+              className="font-semibold text-[#18151C] bg-transparent focus:outline-none cursor-pointer"
             >
               {state.students.map((s) => (
                 <option key={s.id} value={s.id}>
@@ -156,13 +156,13 @@ export function StudentProjectDetailPage() {
                 </Badge>
               </div>
 
-              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717]">
+              <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18151C]">
                 {project.title}
               </h1>
 
-              <div className="flex flex-wrap items-center gap-4 text-xs text-[#525252]">
-                <span className="inline-flex items-center gap-1.5 font-medium text-[#171717]">
-                  <Building2 className="w-4 h-4 text-[#171717]" />
+              <div className="flex flex-wrap items-center gap-4 text-xs text-[#77717D]">
+                <span className="inline-flex items-center gap-1.5 font-medium text-[#18151C]">
+                  <Building2 className="w-4 h-4 text-[#D94F96]" />
                   {company?.name ?? 'Partner Organization'}
                 </span>
                 <span className="inline-flex items-center gap-1.5">
@@ -178,22 +178,22 @@ export function StudentProjectDetailPage() {
             </div>
 
             {/* Application Box */}
-            <div className="lg:w-80 shrink-0 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] p-4 space-y-3">
+            <div className="lg:w-80 shrink-0 rounded-2xl border border-[#EEE9EF] bg-[#FAF8FA] p-4 space-y-3">
               {existingApplication ? (
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-[#525252]">
+                    <span className="text-xs font-medium text-[#77717D]">
                       Application Status
                     </span>
                     <Badge tone={getApplicationStatusTone(existingApplication.status)}>
                       Applied · {existingApplication.status}
                     </Badge>
                   </div>
-                  <p className="text-xs text-[#525252]">
+                  <p className="text-xs text-[#77717D]">
                     Submitted on {existingApplication.appliedAt}. Track progress in{' '}
                     <Link
                       to="/student/applications"
-                      className="text-[#171717] font-medium hover:underline"
+                      className="text-[#D94F96] font-medium hover:underline"
                     >
                       My Applications
                     </Link>
@@ -204,7 +204,7 @@ export function StudentProjectDetailPage() {
                 <>
                   <label
                     htmlFor="apply-note"
-                    className="block text-xs font-medium text-[#171717]"
+                    className="block text-xs font-medium text-[#18151C]"
                   >
                     Optional Interest Note
                   </label>
@@ -214,12 +214,12 @@ export function StudentProjectDetailPage() {
                     value={applicationNote}
                     onChange={(e) => setApplicationNote(e.target.value)}
                     placeholder="Highlight relevant coursework or projects..."
-                    className="w-full rounded-xl border border-[#E5E5E5] bg-white px-3 py-2 text-xs text-[#171717] focus:border-[#262626] focus:outline-none"
+                    className="w-full rounded-xl border border-[#EEE9EF] bg-white px-3 py-2 text-xs text-[#18151C] focus:border-[#E96BA8] focus:outline-none"
                   />
                   <button
                     type="button"
                     onClick={() => applyToProject(project.id, applicationNote)}
-                    className="w-full rounded-full bg-[#262626] hover:bg-[#171717] text-white py-2.5 px-4 text-sm font-medium pill-shadow transition-colors cursor-pointer"
+                    className="w-full rounded-full bg-[#E96BA8] hover:bg-[#D94F96] text-white py-2.5 px-4 text-sm font-medium pill-shadow transition-colors cursor-pointer"
                   >
                     Apply to Project
                   </button>
@@ -228,23 +228,23 @@ export function StudentProjectDetailPage() {
             </div>
           </div>
 
-          <div className="grid gap-6 md:grid-cols-12 pt-4 border-t border-[#E5E5E5]">
+          <div className="grid gap-6 md:grid-cols-12 pt-4 border-t border-[#EEE9EF]">
             <div className="md:col-span-7 space-y-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#525252]">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#77717D]">
                 Problem Statement
               </h2>
-              <p className="text-sm text-[#404040] leading-relaxed">
+              <p className="text-sm text-[#4C4752] leading-relaxed">
                 {project.problemStatement}
               </p>
             </div>
             <div className="md:col-span-5 space-y-2">
-              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#525252]">
+              <h2 className="text-xs font-semibold uppercase tracking-wider text-[#77717D]">
                 Expected Outcomes
               </h2>
-              <ul className="space-y-1.5 text-sm text-[#404040]">
+              <ul className="space-y-1.5 text-sm text-[#4C4752]">
                 {project.expectedOutcomes.map((out) => (
                   <li key={out} className="flex items-start gap-2">
-                    <CheckCircle2 className="w-4 h-4 text-[#171717] mt-0.5 shrink-0" />
+                    <CheckCircle2 className="w-4 h-4 text-[#D94F96] mt-0.5 shrink-0" />
                     <span>{out}</span>
                   </li>
                 ))}
@@ -260,27 +260,27 @@ export function StudentProjectDetailPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <Target className="w-4 h-4 text-[#171717]" />
-                  <h2 className="font-display text-lg font-semibold text-[#171717]">
+                  <Target className="w-4 h-4 text-[#D94F96]" />
+                  <h2 className="font-display text-lg font-semibold text-[#18151C]">
                     Personal Skill Compatibility
                   </h2>
                 </div>
-                <p className="text-xs text-[#525252] mt-1">
-                  Belongs to <strong className="text-[#171717]">{activeStudent.name}</strong> — updates when student profile changes.
+                <p className="text-xs text-[#77717D] mt-1">
+                  Belongs to <strong className="text-[#18151C]">{activeStudent.name}</strong> — updates when student profile changes.
                 </p>
               </div>
-              <span className="font-display text-3xl font-bold text-[#171717]">
+              <span className="font-display text-3xl font-bold text-[#D94F96]">
                 {compatibility.compatibilityScore}%
               </span>
             </div>
 
             <ProgressBar value={compatibility.compatibilityScore} tone="pink" />
 
-            <div className="rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] p-3.5 text-xs text-[#404040] flex items-start gap-2">
-              <Info className="w-4 h-4 text-[#171717] shrink-0 mt-0.5" />
+            <div className="rounded-xl bg-[#FAF8FA] border border-[#EEE9EF] p-3.5 text-xs text-[#5B5561] flex items-start gap-2">
+              <Info className="w-4 h-4 text-[#D94F96] shrink-0 mt-0.5" />
               <span>
                 Illustrative weighted compatibility calculation (not a scientifically validated prediction):{' '}
-                <code className="text-[#171717]">100 × Σ(weight × satisfaction) / Σ(weights)</code>.
+                <code className="text-[#18151C]">100 × Σ(weight × satisfaction) / Σ(weights)</code>.
               </span>
             </div>
 
@@ -304,20 +304,20 @@ export function StudentProjectDetailPage() {
             <div className="flex items-start justify-between gap-3">
               <div>
                 <div className="flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#404040]" />
-                  <h2 className="font-display text-lg font-semibold text-[#171717]">
+                  <Layers className="w-4 h-4 text-[#7E67C8]" />
+                  <h2 className="font-display text-lg font-semibold text-[#18151C]">
                     Project Difficulty
                   </h2>
                 </div>
-                <p className="text-xs text-[#525252] mt-1">
+                <p className="text-xs text-[#77717D] mt-1">
                   Intrinsic to the project and cohort pool — stays identical across all student viewers.
                 </p>
               </div>
               <div className="text-right">
-                <span className="font-display text-3xl font-bold text-[#171717]">
+                <span className="font-display text-3xl font-bold text-[#18151C]">
                   {difficulty.score}
                 </span>
-                <span className="text-xs text-[#525252]">/100</span>
+                <span className="text-xs text-[#77717D]">/100</span>
                 <div className="mt-1">
                   <Badge tone={getDifficultyTone(difficulty.tier)}>
                     {difficulty.tier} Difficulty
@@ -326,20 +326,20 @@ export function StudentProjectDetailPage() {
               </div>
             </div>
 
-            <p className="text-xs text-[#404040] leading-relaxed">{difficulty.summary}</p>
+            <p className="text-xs text-[#5B5561] leading-relaxed">{difficulty.summary}</p>
 
             <div className="space-y-3 pt-1">
               {difficulty.factors.map((factor) => (
                 <div key={factor.label} className="space-y-1">
                   <div className="flex items-center justify-between text-xs">
-                    <span className="font-medium text-[#171717]">
+                    <span className="font-medium text-[#18151C]">
                       {factor.label}{' '}
-                      <span className="text-[#525252] font-normal">({factor.weight}%)</span>
+                      <span className="text-[#77717D] font-normal">({factor.weight}%)</span>
                     </span>
-                    <span className="font-semibold text-[#171717]">{factor.score}/100</span>
+                    <span className="font-semibold text-[#18151C]">{factor.score}/100</span>
                   </div>
                   <ProgressBar value={factor.score} tone="lavender" heightClass="h-1.5" />
-                  <p className="text-[11px] text-[#525252]">{factor.explanation}</p>
+                  <p className="text-[11px] text-[#77717D]">{factor.explanation}</p>
                 </div>
               ))}
             </div>
@@ -351,10 +351,10 @@ export function StudentProjectDetailPage() {
           <div className="lg:col-span-8 card-surface rounded-2xl p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <h2 className="font-display text-lg font-semibold text-[#171717]">
+                <h2 className="font-display text-lg font-semibold text-[#18151C]">
                   Skill Gap Analysis
                 </h2>
-                <p className="text-xs text-[#525252]">
+                <p className="text-xs text-[#77717D]">
                   Explicit requirement-by-requirement breakdown with conservative 30% credit for mapped supporting skills
                 </p>
               </div>
@@ -369,7 +369,7 @@ export function StudentProjectDetailPage() {
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse text-sm">
                 <thead>
-                  <tr className="border-b border-[#E5E5E5] text-xs text-[#525252]">
+                  <tr className="border-b border-[#EEE9EF] text-xs text-[#77717D]">
                     <th className="py-2.5 pr-4 font-medium">Skill (Weight)</th>
                     <th className="py-2.5 px-3 font-medium">Required</th>
                     <th className="py-2.5 px-3 font-medium">Your Level</th>
@@ -377,19 +377,19 @@ export function StudentProjectDetailPage() {
                     <th className="py-2.5 pl-3 font-medium">Explanation</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E5E5]">
+                <tbody className="divide-y divide-[#EEE9EF]">
                   {compatibility.skillGaps.map((gap) => (
                     <tr key={gap.skillName} className="align-top">
                       <td className="py-3 pr-4">
-                        <p className="font-medium text-[#171717]">{gap.skillName}</p>
-                        <p className="text-[11px] text-[#525252]">
+                        <p className="font-medium text-[#18151C]">{gap.skillName}</p>
+                        <p className="text-[11px] text-[#77717D]">
                           {gap.weight}% · {gap.criticality}
                         </p>
                       </td>
-                      <td className="py-3 px-3 text-xs font-medium text-[#171717]">
+                      <td className="py-3 px-3 text-xs font-medium text-[#18151C]">
                         {gap.requiredProficiency}/100
                       </td>
-                      <td className="py-3 px-3 text-xs text-[#404040]">
+                      <td className="py-3 px-3 text-xs text-[#4C4752]">
                         {gap.studentProficiency !== null
                           ? `${gap.studentProficiency}/100`
                           : '—'}
@@ -399,7 +399,7 @@ export function StudentProjectDetailPage() {
                           {gap.classification}
                         </Badge>
                       </td>
-                      <td className="py-3 pl-3 text-xs text-[#525252] max-w-xs">
+                      <td className="py-3 pl-3 text-xs text-[#77717D] max-w-xs">
                         {gap.explanation}
                       </td>
                     </tr>
@@ -411,30 +411,30 @@ export function StudentProjectDetailPage() {
 
           {/* Role Recommendation & Improvement Actions */}
           <div className="lg:col-span-4 space-y-5">
-            <div className="card-surface rounded-2xl p-6 space-y-3 bg-gradient-to-br from-[#FAFAFA] to-white">
-              <div className="flex items-center gap-2 text-[#171717]">
+            <div className="card-surface rounded-2xl p-6 space-y-3 bg-gradient-to-br from-[#FDF9FC] to-white">
+              <div className="flex items-center gap-2 text-[#D94F96]">
                 <Award className="w-4 h-4" />
                 <span className="text-xs font-semibold uppercase tracking-wider">
                   Recommended Role
                 </span>
               </div>
-              <h3 className="font-display text-xl font-bold text-[#171717]">
+              <h3 className="font-display text-xl font-bold text-[#18151C]">
                 {compatibility.recommendedRole}
               </h3>
-              <p className="text-sm text-[#404040] leading-relaxed">
+              <p className="text-sm text-[#5B5561] leading-relaxed">
                 {compatibility.roleRationale}
               </p>
             </div>
 
             <div className="card-surface rounded-2xl p-6 space-y-3">
-              <h3 className="font-display text-base font-semibold text-[#171717]">
+              <h3 className="font-display text-base font-semibold text-[#18151C]">
                 Recommended Improvements
               </h3>
-              <ul className="space-y-2.5 text-xs text-[#404040]">
+              <ul className="space-y-2.5 text-xs text-[#5B5561]">
                 {compatibility.improvementActions.map((act) => (
                   <li
                     key={act}
-                    className="rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] p-3 leading-relaxed"
+                    className="rounded-xl bg-[#FAF8FA] border border-[#EEE9EF] p-3 leading-relaxed"
                   >
                     {act}
                   </li>
@@ -442,7 +442,7 @@ export function StudentProjectDetailPage() {
               </ul>
               <Link
                 to="/student/profile"
-                className="inline-flex items-center gap-1 text-xs font-medium text-[#171717] hover:underline pt-1"
+                className="inline-flex items-center gap-1 text-xs font-medium text-[#D94F96] hover:underline pt-1"
               >
                 Update skills in profile →
               </Link>
@@ -458,8 +458,8 @@ export function StudentProjectDetailPage() {
         {/* Mentors Matched */}
         <section className="card-surface rounded-2xl p-6 space-y-4">
           <div className="flex items-center gap-2">
-            <GraduationCap className="w-5 h-5 text-[#404040]" />
-            <h2 className="font-display text-lg font-semibold text-[#171717]">
+            <GraduationCap className="w-5 h-5 text-[#7E67C8]" />
+            <h2 className="font-display text-lg font-semibold text-[#18151C]">
               Matched Faculty & Industry Mentors
             </h2>
           </div>
@@ -468,21 +468,21 @@ export function StudentProjectDetailPage() {
             {[...facultyMatches, ...industryMatches].map((m) => (
               <div
                 key={m.id}
-                className="rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] p-4 space-y-2"
+                className="rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] p-4 space-y-2"
               >
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <div className="flex items-center gap-2">
-                      <p className="text-sm font-semibold text-[#171717]">{m.name}</p>
+                      <p className="text-sm font-semibold text-[#18151C]">{m.name}</p>
                       <Badge tone={m.kind === 'Faculty' ? 'lavender' : 'pink'}>
                         {m.kind}
                       </Badge>
                     </div>
-                    <p className="text-xs text-[#525252] mt-0.5">{m.subtitle}</p>
+                    <p className="text-xs text-[#77717D] mt-0.5">{m.subtitle}</p>
                   </div>
                   <Badge tone="success">{m.compatibilityScore}% Fit</Badge>
                 </div>
-                <p className="text-xs text-[#404040]">{m.explanation}</p>
+                <p className="text-xs text-[#5B5561]">{m.explanation}</p>
               </div>
             ))}
           </div>

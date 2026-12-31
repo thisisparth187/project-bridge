@@ -44,7 +44,7 @@ export function FacultyProfilePage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <Badge tone="lavender">Faculty Profile</Badge>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717] mt-2">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18151C] mt-2">
               Academic Profile
             </h1>
           </div>
@@ -53,7 +53,7 @@ export function FacultyProfilePage() {
             aria-label="Switch demo faculty profile"
             value={activeFaculty.id}
             onChange={(e) => setActiveFacultyId(e.target.value)}
-            className="rounded-xl border border-[#E5E5E5] bg-white px-3 py-2 text-xs font-medium text-[#171717]"
+            className="rounded-xl border border-[#EEE9EF] bg-white px-3 py-2 text-xs font-medium text-[#18151C]"
           >
             {state.faculty.map((f) => (
               <option key={f.id} value={f.id}>
@@ -65,7 +65,7 @@ export function FacultyProfilePage() {
 
         <div className="card-surface rounded-2xl p-6 space-y-4">
           <div>
-            <label htmlFor="fac-name" className="block text-xs font-medium text-[#404040] mb-1">
+            <label htmlFor="fac-name" className="block text-xs font-medium text-[#4C4752] mb-1">
               Full Name & Title
             </label>
             <input
@@ -74,12 +74,12 @@ export function FacultyProfilePage() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717]"
+              className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
             />
           </div>
 
           <div>
-            <label htmlFor="fac-dept" className="block text-xs font-medium text-[#404040] mb-1">
+            <label htmlFor="fac-dept" className="block text-xs font-medium text-[#4C4752] mb-1">
               Department
             </label>
             <input
@@ -87,12 +87,12 @@ export function FacultyProfilePage() {
               type="text"
               value={department}
               onChange={(e) => setDepartment(e.target.value)}
-              className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717]"
+              className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
             />
           </div>
 
           <div>
-            <label htmlFor="fac-inst" className="block text-xs font-medium text-[#404040] mb-1">
+            <label htmlFor="fac-inst" className="block text-xs font-medium text-[#4C4752] mb-1">
               Institution
             </label>
             <input
@@ -100,13 +100,13 @@ export function FacultyProfilePage() {
               type="text"
               value={institution}
               onChange={(e) => setInstitution(e.target.value)}
-              className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717]"
+              className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
             />
           </div>
 
           <div className="grid sm:grid-cols-2 gap-4">
             <div>
-              <label htmlFor="fac-li" className="block text-xs font-medium text-[#404040] mb-1">
+              <label htmlFor="fac-li" className="block text-xs font-medium text-[#4C4752] mb-1">
                 LinkedIn URL
               </label>
               <input
@@ -115,11 +115,11 @@ export function FacultyProfilePage() {
                 value={linkedinUrl}
                 onChange={(e) => setLinkedinUrl(e.target.value)}
                 placeholder="https://linkedin.com/in/..."
-                className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717]"
+                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
               />
             </div>
             <div>
-              <label htmlFor="fac-gh" className="block text-xs font-medium text-[#404040] mb-1">
+              <label htmlFor="fac-gh" className="block text-xs font-medium text-[#4C4752] mb-1">
                 GitHub / Scholar URL
               </label>
               <input
@@ -128,13 +128,13 @@ export function FacultyProfilePage() {
                 value={githubUrl}
                 onChange={(e) => setGithubUrl(e.target.value)}
                 placeholder="https://github.com/..."
-                className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717]"
+                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
               />
             </div>
           </div>
 
           <div>
-            <label htmlFor="fac-cv-file" className="block text-xs font-medium text-[#404040] mb-1">
+            <label htmlFor="fac-cv-file" className="block text-xs font-medium text-[#4C4752] mb-1">
               Academic CV / Resume ({resumeFileName || 'None attached'})
             </label>
             <input
@@ -145,12 +145,12 @@ export function FacultyProfilePage() {
                 const f = e.target.files?.[0];
                 if (f) setResumeFileName(f.name);
               }}
-              className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2 text-xs text-[#404040] file:mr-3 file:rounded-full file:border-0 file:bg-[#F4F4F5] file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#171717]"
+              className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2 text-xs text-[#4C4752] file:mr-3 file:rounded-full file:border-0 file:bg-[#FCE4EF] file:px-3 file:py-1 file:text-xs file:font-medium file:text-[#B83B7B]"
             />
           </div>
 
           <div>
-            <label htmlFor="fac-bio" className="block text-xs font-medium text-[#404040] mb-1">
+            <label htmlFor="fac-bio" className="block text-xs font-medium text-[#4C4752] mb-1">
               Academic Bio
             </label>
             <textarea
@@ -158,14 +158,14 @@ export function FacultyProfilePage() {
               rows={3}
               value={bio}
               onChange={(e) => setBio(e.target.value)}
-              className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717]"
+              className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
             />
           </div>
 
           <div className="pt-2">
             <button
               type="submit"
-              className="inline-flex items-center gap-2 rounded-full bg-[#262626] hover:bg-[#171717] text-white px-6 py-2.5 text-sm font-medium pill-shadow cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-full bg-[#E96BA8] hover:bg-[#D94F96] text-white px-6 py-2.5 text-sm font-medium pill-shadow cursor-pointer"
             >
               <Save className="w-4 h-4" />
               Save Faculty Profile

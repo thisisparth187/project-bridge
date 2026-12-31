@@ -252,43 +252,43 @@ export function LoginPage() {
 
       {hasPendingSearch && showDisclaimer && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#171717]/50 backdrop-blur-xs px-4"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-[#18151C]/50 backdrop-blur-xs px-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby="login-disclaimer-title"
           onClick={() => setShowDisclaimer(false)}
         >
           <div
-            className="relative w-full max-w-md rounded-3xl bg-white border border-[#E5E5E5] p-6 sm:p-7 shadow-2xl space-y-4"
+            className="relative w-full max-w-md rounded-3xl bg-white border border-[#F7D6E6] p-6 sm:p-7 shadow-2xl space-y-4"
             onClick={(e) => e.stopPropagation()}
           >
             <button
               type="button"
               onClick={() => setShowDisclaimer(false)}
               aria-label="Close disclaimer"
-              className="absolute right-4 top-4 rounded-full p-1.5 text-[#525252] hover:bg-[#FAFAFA] hover:text-[#171717] transition-colors cursor-pointer"
+              className="absolute right-4 top-4 rounded-full p-1.5 text-[#77717D] hover:bg-[#FAF8FA] hover:text-[#18151C] transition-colors cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
-            <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#F4F4F5] text-[#171717]">
+            <div className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-[#FCE4EF] text-[#B83B7B]">
               <ShieldCheck className="w-5 h-5" />
             </div>
 
             <div className="space-y-2">
               <h2
                 id="login-disclaimer-title"
-                className="font-display text-xl font-bold text-[#171717]"
+                className="font-display text-xl font-bold text-[#18151C]"
               >
                 Login Required to Search
               </h2>
-              <p className="text-sm text-[#404040] leading-relaxed">
+              <p className="text-sm text-[#5B5561] leading-relaxed">
                 Please select your role (Student, Company, or Faculty) and sign in first. Once logged in, you will be redirected directly to your search results.
               </p>
             </div>
 
             {searchQuery.trim() && (
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#FAFAFA] border border-[#E5E5E5] px-3.5 py-1.5 text-xs font-medium text-[#171717]">
+              <div className="inline-flex items-center gap-2 rounded-full bg-[#FDF9FC] border border-[#F7D6E6] px-3.5 py-1.5 text-xs font-medium text-[#B83B7B]">
                 <Search className="w-3.5 h-3.5 shrink-0" />
                 <span>Pending search: &ldquo;{searchQuery.trim()}&rdquo;</span>
               </div>
@@ -298,7 +298,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowDisclaimer(false)}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#262626] hover:bg-[#171717] text-white px-5 py-2.5 text-sm font-semibold pill-shadow transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#E96BA8] hover:bg-[#D94F96] text-white px-5 py-2.5 text-sm font-semibold pill-shadow transition-colors cursor-pointer"
               >
                 Select Role &amp; Sign In
                 <ArrowRight className="w-4 h-4" />
@@ -312,36 +312,36 @@ export function LoginPage() {
         <div className="space-y-6">
           {/* Header + Role Switcher */}
           <div className="text-center space-y-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#171717]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D94F96]">
               Create Profile & Login
             </p>
-            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#171717]">
+            <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#18151C]">
               Set Up Your{' '}
-              <span className="text-[#171717] capitalize">{selectedRole}</span> Profile
+              <span className="text-[#D94F96] capitalize">{selectedRole}</span> Profile
             </h1>
-            <p className="text-sm text-[#525252] max-w-xl mx-auto">
+            <p className="text-sm text-[#77717D] max-w-xl mx-auto">
               {activeTabMeta.subtitle}
             </p>
           </div>
 
           {hasPendingSearch && (
-            <div className="max-w-xl mx-auto rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] px-4 py-3 flex items-start sm:items-center justify-between gap-3">
+            <div className="max-w-xl mx-auto rounded-2xl border border-[#F7D6E6] bg-[#FDF9FC] px-4 py-3 flex items-start sm:items-center justify-between gap-3">
               <div className="flex items-start sm:items-center gap-2.5 min-w-0">
-                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#F4F4F5] text-[#171717]">
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-[#FCE4EF] text-[#B83B7B]">
                   <Search className="w-4 h-4" />
                 </span>
-                <div className="text-xs text-[#404040] leading-relaxed">
-                  <span className="font-semibold text-[#171717]">
+                <div className="text-xs text-[#5B5561] leading-relaxed">
+                  <span className="font-semibold text-[#18151C]">
                     Login required to search:
                   </span>{' '}
                   {searchQuery.trim() ? (
                     <>
                       After signing in as{' '}
-                      <span className="font-semibold capitalize text-[#171717]">
+                      <span className="font-semibold capitalize text-[#B83B7B]">
                         {selectedRole}
                       </span>
                       , you will be redirected to projects matching{' '}
-                      <span className="inline-flex items-center rounded-full bg-white border border-[#E5E5E5] px-2 py-0.5 font-semibold text-[#171717]">
+                      <span className="inline-flex items-center rounded-full bg-white border border-[#F7D6E6] px-2 py-0.5 font-semibold text-[#18151C]">
                         &ldquo;{searchQuery.trim()}&rdquo;
                       </span>
                       .
@@ -349,7 +349,7 @@ export function LoginPage() {
                   ) : (
                     <>
                       Select your role and sign in to be redirected directly to{' '}
-                      <span className="font-semibold text-[#171717]">
+                      <span className="font-semibold text-[#B83B7B]">
                         /{selectedRole}/projects
                       </span>
                       .
@@ -372,8 +372,8 @@ export function LoginPage() {
                   onClick={() => handleRoleSwitch(tab.role)}
                   className={`flex items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                     active
-                      ? 'bg-[#171717] border-[#171717] text-white shadow-md'
-                      : 'bg-white border-[#E5E5E5] text-[#404040] hover:bg-[#FAFAFA]'
+                      ? 'bg-[#18151C] border-[#18151C] text-white shadow-md'
+                      : 'bg-white border-[#EEE9EF] text-[#5B5561] hover:bg-[#FAF8FA]'
                   }`}
                 >
                   <Icon className="w-4 h-4 shrink-0" />
@@ -384,14 +384,14 @@ export function LoginPage() {
           </div>
 
           {/* Quick Demo Bypass Banner */}
-          <div className="card-surface rounded-2xl px-5 py-3.5 bg-[#FAFAFA] border-[#E5E5E5] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-            <p className="text-xs text-[#404040]">
+          <div className="card-surface rounded-2xl px-5 py-3.5 bg-[#FDF9FC] border-[#F7D6E6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p className="text-xs text-[#5B5561]">
               Want to inspect the workspace immediately without filling the form?
             </p>
             <button
               type="button"
               onClick={handleQuickDemoFill}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white hover:bg-[#F4F4F5] border border-[#E5E5E5] px-4 py-1.5 text-xs font-semibold text-[#171717] transition-colors shrink-0 cursor-pointer"
+              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white hover:bg-[#FCE4EF] border border-[#F7D6E6] px-4 py-1.5 text-xs font-semibold text-[#B83B7B] transition-colors shrink-0 cursor-pointer"
             >
               Continue with Pre-filled Demo {selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1)}
               <ArrowRight className="w-3.5 h-3.5" />
@@ -405,7 +405,7 @@ export function LoginPage() {
           >
             {/* Section 1: Basic Info */}
             <div className="space-y-4">
-              <h2 className="font-display text-base font-semibold text-[#171717] border-b border-[#E5E5E5] pb-2">
+              <h2 className="font-display text-base font-semibold text-[#18151C] border-b border-[#EEE9EF] pb-2">
                 1. Basic Information
               </h2>
 
@@ -413,7 +413,7 @@ export function LoginPage() {
                 <div>
                   <label
                     htmlFor="profile-name"
-                    className="block text-xs font-medium text-[#404040] mb-1"
+                    className="block text-xs font-medium text-[#4C4752] mb-1"
                   >
                     {selectedRole === 'company' ? 'Contact Person Name *' : 'Full Name *'}
                   </label>
@@ -431,14 +431,14 @@ export function LoginPage() {
                           ? 'e.g. Sanjay Kulkarni'
                           : 'e.g. Dr. Kavita Desai'
                     }
-                    className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="profile-email"
-                    className="block text-xs font-medium text-[#404040] mb-1"
+                    className="block text-xs font-medium text-[#4C4752] mb-1"
                   >
                     {selectedRole === 'company' ? 'Work Email *' : 'Email Address *'}
                   </label>
@@ -454,14 +454,14 @@ export function LoginPage() {
                         ? 'lead@company.example'
                         : 'name@institution.edu.example'
                     }
-                    className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="profile-password"
-                    className="block text-xs font-medium text-[#404040] mb-1"
+                    className="block text-xs font-medium text-[#4C4752] mb-1"
                   >
                     Password {apiEnabled ? '*' : '(demo mode: optional)'}
                   </label>
@@ -474,14 +474,14 @@ export function LoginPage() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Minimum 6 characters"
-                    className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="profile-phone"
-                    className="block text-xs font-medium text-[#404040] mb-1"
+                    className="block text-xs font-medium text-[#4C4752] mb-1"
                   >
                     Phone Number
                   </label>
@@ -492,14 +492,14 @@ export function LoginPage() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="e.g. +91 98000 00000"
-                    className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="profile-location"
-                    className="block text-xs font-medium text-[#404040] mb-1"
+                    className="block text-xs font-medium text-[#4C4752] mb-1"
                   >
                     City & State
                   </label>
@@ -510,7 +510,7 @@ export function LoginPage() {
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     placeholder="e.g. Pune, Maharashtra"
-                    className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
                   />
                 </div>
               </div>
@@ -518,7 +518,7 @@ export function LoginPage() {
 
             {/* Section 2: Role-Specific Details */}
             <div className="space-y-4">
-              <h2 className="font-display text-base font-semibold text-[#171717] border-b border-[#E5E5E5] pb-2">
+              <h2 className="font-display text-base font-semibold text-[#18151C] border-b border-[#EEE9EF] pb-2">
                 2.{' '}
                 {selectedRole === 'student'
                   ? 'Academic & Skill Profile'
@@ -533,7 +533,7 @@ export function LoginPage() {
                     <div className="sm:col-span-1">
                       <label
                         htmlFor="stu-institution"
-                        className="block text-xs font-medium text-[#404040] mb-1"
+                        className="block text-xs font-medium text-[#4C4752] mb-1"
                       >
                         Institution *
                       </label>
@@ -544,13 +544,13 @@ export function LoginPage() {
                         value={institution}
                         onChange={(e) => setInstitution(e.target.value)}
                         placeholder="e.g. Pune Institute of Engineering"
-                        className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+                        className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="stu-degree"
-                        className="block text-xs font-medium text-[#404040] mb-1"
+                        className="block text-xs font-medium text-[#4C4752] mb-1"
                       >
                         Degree & Branch
                       </label>
@@ -559,13 +559,13 @@ export function LoginPage() {
                         type="text"
                         value={degree}
                         onChange={(e) => setDegree(e.target.value)}
-                        className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+                        className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="stu-year"
-                        className="block text-xs font-medium text-[#404040] mb-1"
+                        className="block text-xs font-medium text-[#4C4752] mb-1"
                       >
                         Academic Year
                       </label>
@@ -573,7 +573,7 @@ export function LoginPage() {
                         id="stu-year"
                         value={year}
                         onChange={(e) => setYear(e.target.value)}
-                        className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2.5 text-sm text-[#171717]"
+                        className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2.5 text-sm text-[#18151C]"
                       >
                         <option value="2nd Year">2nd Year</option>
                         <option value="3rd Year">3rd Year</option>
@@ -584,7 +584,7 @@ export function LoginPage() {
                   </div>
 
                   <div>
-                    <span className="block text-xs font-medium text-[#404040] mb-2">
+                    <span className="block text-xs font-medium text-[#4C4752] mb-2">
                       Select Core Skills (editable with proficiencies inside your workspace)
                     </span>
                     <div className="flex flex-wrap gap-1.5">
@@ -597,8 +597,8 @@ export function LoginPage() {
                             onClick={() => toggleSkill(sk.name)}
                             className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
                               active
-                                ? 'bg-[#F4F4F5] border-[#E5E5E5] text-[#171717]'
-                                : 'bg-[#FAFAFA] border-[#E5E5E5] text-[#404040] hover:bg-white'
+                                ? 'bg-[#FCE4EF] border-[#F7D6E6] text-[#B83B7B]'
+                                : 'bg-[#FAF8FA] border-[#EEE9EF] text-[#5B5561] hover:bg-white'
                             }`}
                           >
                             {active && <CheckCircle2 className="w-3 h-3" />}
@@ -616,7 +616,7 @@ export function LoginPage() {
                   <div>
                     <label
                       htmlFor="comp-org-name"
-                      className="block text-xs font-medium text-[#404040] mb-1"
+                      className="block text-xs font-medium text-[#4C4752] mb-1"
                     >
                       Company / Organization Name *
                     </label>
@@ -627,13 +627,13 @@ export function LoginPage() {
                       value={companyName}
                       onChange={(e) => setCompanyName(e.target.value)}
                       placeholder="e.g. AgroPulse Technologies"
-                      className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+                      className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
                     />
                   </div>
                   <div>
                     <label
                       htmlFor="comp-sector"
-                      className="block text-xs font-medium text-[#404040] mb-1"
+                      className="block text-xs font-medium text-[#4C4752] mb-1"
                     >
                       Industry Sector *
                     </label>
@@ -644,7 +644,7 @@ export function LoginPage() {
                       value={industry}
                       onChange={(e) => setIndustry(e.target.value)}
                       placeholder="e.g. AgriTech & Precision Sensing"
-                      className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+                      className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
                     />
                   </div>
                 </div>
@@ -656,7 +656,7 @@ export function LoginPage() {
                     <div>
                       <label
                         htmlFor="fac-inst-input"
-                        className="block text-xs font-medium text-[#404040] mb-1"
+                        className="block text-xs font-medium text-[#4C4752] mb-1"
                       >
                         Engineering Institution *
                       </label>
@@ -667,13 +667,13 @@ export function LoginPage() {
                         value={institution}
                         onChange={(e) => setInstitution(e.target.value)}
                         placeholder="e.g. Pune Institute of Engineering & Technology"
-                        className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+                        className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="fac-dept-input"
-                        className="block text-xs font-medium text-[#404040] mb-1"
+                        className="block text-xs font-medium text-[#4C4752] mb-1"
                       >
                         Department *
                       </label>
@@ -683,13 +683,13 @@ export function LoginPage() {
                         required
                         value={department}
                         onChange={(e) => setDepartment(e.target.value)}
-                        className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+                        className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="fac-exp-input"
-                        className="block text-xs font-medium text-[#404040] mb-1"
+                        className="block text-xs font-medium text-[#4C4752] mb-1"
                       >
                         Years of Experience
                       </label>
@@ -705,13 +705,13 @@ export function LoginPage() {
                             setExperienceYears(Math.max(1, Math.min(45, parsed)));
                           }
                         }}
-                        className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717]"
+                        className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
                       />
                     </div>
                     <div>
                       <label
                         htmlFor="fac-avail-input"
-                        className="block text-xs font-medium text-[#404040] mb-1"
+                        className="block text-xs font-medium text-[#4C4752] mb-1"
                       >
                         Mentorship Capacity
                       </label>
@@ -721,7 +721,7 @@ export function LoginPage() {
                         onChange={(e) =>
                           setAvailability(e.target.value as Faculty['availability'])
                         }
-                        className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2.5 text-sm text-[#171717]"
+                        className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2.5 text-sm text-[#18151C]"
                       >
                         <option value="Available (2 teams)">Available (2 teams)</option>
                         <option value="Limited (1 slot)">Limited (1 slot)</option>
@@ -732,7 +732,7 @@ export function LoginPage() {
                   <div>
                     <label
                       htmlFor="fac-research-input"
-                      className="block text-xs font-medium text-[#404040] mb-1"
+                      className="block text-xs font-medium text-[#4C4752] mb-1"
                     >
                       Research Interests (comma separated)
                     </label>
@@ -741,7 +741,7 @@ export function LoginPage() {
                       type="text"
                       value={researchInterests}
                       onChange={(e) => setResearchInterests(e.target.value)}
-                      className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717]"
+                      className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
                     />
                   </div>
                 </div>
@@ -750,7 +750,7 @@ export function LoginPage() {
               <div>
                 <label
                   htmlFor="profile-bio"
-                  className="block text-xs font-medium text-[#404040] mb-1"
+                  className="block text-xs font-medium text-[#4C4752] mb-1"
                 >
                   {selectedRole === 'company'
                     ? 'Company Overview / Challenge Focus'
@@ -768,14 +768,14 @@ export function LoginPage() {
                         ? 'Briefly describe your engineering focus and student collaboration goals...'
                         : 'Summarize your academic focus and mentorship interests...'
                   }
-                  className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+                  className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
                 />
               </div>
             </div>
 
             {/* Section 3: LinkedIn, GitHub & Resume/Document Upload */}
             <div className="space-y-4">
-              <h2 className="font-display text-base font-semibold text-[#171717] border-b border-[#E5E5E5] pb-2">
+              <h2 className="font-display text-base font-semibold text-[#18151C] border-b border-[#EEE9EF] pb-2">
                 3. Profiles, Links &{' '}
                 {selectedRole === 'company'
                   ? 'Problem Brief Upload'
@@ -788,9 +788,9 @@ export function LoginPage() {
                 <div>
                   <label
                     htmlFor="profile-linkedin"
-                    className="flex items-center gap-1.5 text-xs font-medium text-[#404040] mb-1"
+                    className="flex items-center gap-1.5 text-xs font-medium text-[#4C4752] mb-1"
                   >
-                    <Linkedin className="w-3.5 h-3.5 text-[#171717]" />
+                    <Linkedin className="w-3.5 h-3.5 text-[#D94F96]" />
                     {selectedRole === 'company' ? 'Company LinkedIn URL' : 'LinkedIn URL'}
                   </label>
                   <input
@@ -799,16 +799,16 @@ export function LoginPage() {
                     value={linkedinUrl}
                     onChange={(e) => setLinkedinUrl(e.target.value)}
                     placeholder="https://linkedin.com/in/..."
-                    className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="profile-github"
-                    className="flex items-center gap-1.5 text-xs font-medium text-[#404040] mb-1"
+                    className="flex items-center gap-1.5 text-xs font-medium text-[#4C4752] mb-1"
                   >
-                    <Github className="w-3.5 h-3.5 text-[#171717]" />
+                    <Github className="w-3.5 h-3.5 text-[#18151C]" />
                     {selectedRole === 'company'
                       ? 'GitHub Org URL'
                       : selectedRole === 'faculty'
@@ -821,16 +821,16 @@ export function LoginPage() {
                     value={githubUrl}
                     onChange={(e) => setGithubUrl(e.target.value)}
                     placeholder="https://github.com/..."
-                    className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="profile-web"
-                    className="flex items-center gap-1.5 text-xs font-medium text-[#404040] mb-1"
+                    className="flex items-center gap-1.5 text-xs font-medium text-[#4C4752] mb-1"
                   >
-                    <Globe className="w-3.5 h-3.5 text-[#404040]" />
+                    <Globe className="w-3.5 h-3.5 text-[#7E67C8]" />
                     {selectedRole === 'company' ? 'Company Website' : 'Portfolio / Lab URL'}
                   </label>
                   <input
@@ -839,7 +839,7 @@ export function LoginPage() {
                     value={portfolioOrWebsite}
                     onChange={(e) => setPortfolioOrWebsite(e.target.value)}
                     placeholder="https://..."
-                    className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
+                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
                   />
                 </div>
               </div>
@@ -848,7 +848,7 @@ export function LoginPage() {
               <div>
                 <label
                   htmlFor="profile-resume-upload"
-                  className="block text-xs font-medium text-[#404040] mb-1.5"
+                  className="block text-xs font-medium text-[#4C4752] mb-1.5"
                 >
                   {selectedRole === 'company'
                     ? 'Upload Problem Brief / Company Deck (PDF, DOC, DOCX)'
@@ -858,16 +858,16 @@ export function LoginPage() {
                 </label>
 
                 {uploadedFile ? (
-                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#E5E5E5] bg-[#FAFAFA] px-4 py-3">
+                  <div className="flex items-center justify-between gap-3 rounded-2xl border border-[#F7D6E6] bg-[#FDF9FC] px-4 py-3">
                     <div className="flex items-center gap-3 min-w-0">
-                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#F4F4F5] text-[#171717]">
+                      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FCE4EF] text-[#B83B7B]">
                         <FileText className="w-4 h-4" />
                       </span>
                       <div className="min-w-0">
-                        <p className="text-sm font-medium text-[#171717] truncate">
+                        <p className="text-sm font-medium text-[#18151C] truncate">
                           {uploadedFile.name}
                         </p>
-                        <p className="text-xs text-[#525252]">
+                        <p className="text-xs text-[#77717D]">
                           {uploadedFile.sizeKb} KB · Attached locally for prototype profile
                         </p>
                       </div>
@@ -876,7 +876,7 @@ export function LoginPage() {
                       type="button"
                       onClick={() => setUploadedFile(null)}
                       aria-label="Remove uploaded file"
-                      className="rounded-full p-1.5 text-[#525252] hover:bg-white hover:text-[#B91C1C] cursor-pointer"
+                      className="rounded-full p-1.5 text-[#77717D] hover:bg-white hover:text-[#B91C1C] cursor-pointer"
                     >
                       <X className="w-4 h-4" />
                     </button>
@@ -884,13 +884,13 @@ export function LoginPage() {
                 ) : (
                   <label
                     htmlFor="profile-resume-upload"
-                    className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#E3DCE5] hover:border-[#262626] bg-[#FAFAFA] hover:bg-[#FAFAFA] px-6 py-6 text-center transition-colors cursor-pointer"
+                    className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#E3DCE5] hover:border-[#E96BA8] bg-[#FAF8FA] hover:bg-[#FDF9FC] px-6 py-6 text-center transition-colors cursor-pointer"
                   >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white border border-[#E5E5E5] text-[#171717] shadow-xs">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white border border-[#EEE9EF] text-[#D94F96] shadow-xs">
                       <UploadCloud className="w-5 h-5" />
                     </span>
                     <div>
-                      <p className="text-sm font-medium text-[#171717]">
+                      <p className="text-sm font-medium text-[#18151C]">
                         Click to upload{' '}
                         {selectedRole === 'company'
                           ? 'company brief or PDF'
@@ -898,7 +898,7 @@ export function LoginPage() {
                             ? 'academic CV'
                             : 'your resume'}
                       </p>
-                      <p className="text-xs text-[#525252] mt-0.5">
+                      <p className="text-xs text-[#77717D] mt-0.5">
                         PDF, DOC, or DOCX · Stored in local browser demo state
                       </p>
                     </div>
@@ -914,13 +914,13 @@ export function LoginPage() {
               </div>
             </div>
 
-            <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#E5E5E5]">
-              <p className="text-xs text-[#525252]">
+            <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#EEE9EF]">
+              <p className="text-xs text-[#77717D]">
                 Prototype mode: saved locally in browser storage with instant workspace access.
               </p>
               <button
                 type="submit"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#262626] hover:bg-[#171717] text-white px-7 py-3 text-sm font-semibold pill-shadow transition-colors cursor-pointer"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#E96BA8] hover:bg-[#D94F96] text-white px-7 py-3 text-sm font-semibold pill-shadow transition-colors cursor-pointer"
               >
                 Create Profile & Enter{' '}
                 {selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1)} Workspace
