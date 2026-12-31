@@ -112,23 +112,23 @@ export function StudentProjectsPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <Badge tone="lavender">Project Discovery</Badge>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18151C] mt-2">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717] mt-2">
               Explore Industry Challenges
             </h1>
-            <p className="text-sm text-[#77717D] mt-1">
-              Showing personal compatibility for <strong className="text-[#18151C]">{activeStudent.name}</strong> and project-level difficulty.
+            <p className="text-sm text-[#525252] mt-1">
+              Showing personal compatibility for <strong className="text-[#171717]">{activeStudent.name}</strong> and project-level difficulty.
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-full bg-white border border-[#EEE9EF] p-1 self-start sm:self-auto">
+          <div className="flex items-center gap-1.5 rounded-full bg-white border border-[#E5E5E5] p-1 self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setLayout('grid')}
               aria-label="Grid view"
               className={`rounded-full p-2 transition-colors cursor-pointer ${
                 layout === 'grid'
-                  ? 'bg-[#FCE4EF] text-[#B83B7B]'
-                  : 'text-[#77717D] hover:text-[#18151C]'
+                  ? 'bg-[#F4F4F5] text-[#171717]'
+                  : 'text-[#525252] hover:text-[#171717]'
               }`}
             >
               <LayoutGrid className="w-4 h-4" />
@@ -139,8 +139,8 @@ export function StudentProjectsPage() {
               aria-label="List view"
               className={`rounded-full p-2 transition-colors cursor-pointer ${
                 layout === 'list'
-                  ? 'bg-[#FCE4EF] text-[#B83B7B]'
-                  : 'text-[#77717D] hover:text-[#18151C]'
+                  ? 'bg-[#F4F4F5] text-[#171717]'
+                  : 'text-[#525252] hover:text-[#171717]'
               }`}
             >
               <List className="w-4 h-4" />
@@ -152,14 +152,14 @@ export function StudentProjectsPage() {
         <div className="card-surface rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="grid gap-3 md:grid-cols-12">
             <div className="md:col-span-5 relative">
-              <Search className="w-4 h-4 text-[#77717D] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <Search className="w-4 h-4 text-[#525252] absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="search"
                 aria-label="Search projects"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search by project, company, or skill..."
-                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] pl-10 pr-4 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] pl-10 pr-4 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
               />
             </div>
 
@@ -168,7 +168,7 @@ export function StudentProjectsPage() {
                 aria-label="Filter by skill"
                 value={skillFilter}
                 onChange={(e) => setSkillFilter(e.target.value)}
-                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
               >
                 <option value="All">All Skills</option>
                 {CANONICAL_SKILLS.map((s) => (
@@ -186,7 +186,7 @@ export function StudentProjectsPage() {
                 onChange={(e) =>
                   setDifficultyFilter(e.target.value as 'All' | DifficultyTier)
                 }
-                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
               >
                 <option value="All">All Difficulty</option>
                 <option value="Low">Low (0–39)</option>
@@ -196,7 +196,7 @@ export function StudentProjectsPage() {
             </div>
 
             <div className="md:col-span-3 flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-[#77717D] shrink-0" />
+              <SlidersHorizontal className="w-4 h-4 text-[#525252] shrink-0" />
               <select
                 aria-label="Sort projects"
                 value={sortBy}
@@ -205,7 +205,7 @@ export function StudentProjectsPage() {
                     e.target.value as 'compatibility' | 'difficulty' | 'duration'
                   )
                 }
-                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
               >
                 <option value="compatibility">Sort: Highest Compatibility</option>
                 <option value="difficulty">Sort: Lowest Difficulty</option>
@@ -223,8 +223,8 @@ export function StudentProjectsPage() {
                 onClick={() => setDomainFilter(dom)}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   domainFilter === dom
-                    ? 'bg-[#18151C] text-white'
-                    : 'bg-[#FAF8FA] border border-[#EEE9EF] text-[#5B5561] hover:bg-[#FCE4EF] hover:text-[#B83B7B]'
+                    ? 'bg-[#171717] text-white'
+                    : 'bg-[#FAFAFA] border border-[#E5E5E5] text-[#404040] hover:bg-[#F4F4F5] hover:text-[#171717]'
                 }`}
               >
                 {dom}
@@ -234,7 +234,7 @@ export function StudentProjectsPage() {
         </div>
 
         {/* Result Count */}
-        <div className="flex items-center justify-between text-xs text-[#77717D]">
+        <div className="flex items-center justify-between text-xs text-[#525252]">
           <span>
             Showing {enrichedProjects.length} of {state.projects.length} industry projects
           </span>
@@ -242,7 +242,7 @@ export function StudentProjectsPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="font-medium text-[#D94F96] hover:underline cursor-pointer"
+              className="font-medium text-[#171717] hover:underline cursor-pointer"
             >
               Clear all filters
             </button>
@@ -252,16 +252,16 @@ export function StudentProjectsPage() {
         {/* Results */}
         {enrichedProjects.length === 0 ? (
           <div className="card-surface rounded-2xl p-12 text-center space-y-3">
-            <p className="font-display text-lg font-semibold text-[#18151C]">
+            <p className="font-display text-lg font-semibold text-[#171717]">
               No matching projects found
             </p>
-            <p className="text-sm text-[#77717D]">
+            <p className="text-sm text-[#525252]">
               Try clearing one of your skill or domain filters to broaden your matches.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="rounded-full bg-[#E96BA8] text-white px-5 py-2 text-xs font-medium cursor-pointer"
+              className="rounded-full bg-[#262626] text-white px-5 py-2 text-xs font-medium cursor-pointer"
             >
               Reset Filters
             </button>

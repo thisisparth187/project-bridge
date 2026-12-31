@@ -8,12 +8,31 @@
       name="description"
       content="Connect real-world industry problems with student skills, faculty expertise, and collaborative project teams."
     />
-    <meta name="theme-color" content="#D94F96" />
+    <meta name="theme-color" content="#171717" />
+    <style>
+      html { background: #fafafa; }
+      html[data-theme="dark"] { background: #111111; }
+    </style>
+    <script>
+      // Set theme before first paint: saved choice, else system preference.
+      try {
+        var savedTheme = window.localStorage.getItem('projectbridge-theme');
+        var theme =
+          savedTheme === 'dark' || savedTheme === 'light'
+            ? savedTheme
+            : window.matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light';
+        document.documentElement.dataset.theme = theme;
+      } catch (e) {
+        document.documentElement.dataset.theme = 'light';
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400..700;1,9..40,400..500&family=Instrument+Serif:ital@0;1&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:ital,wght@0,400..800;1,400..600&family=Instrument+Serif:ital@0;1&display=swap"
       rel="stylesheet"
     />
   </head>

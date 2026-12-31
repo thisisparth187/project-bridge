@@ -18,7 +18,7 @@ export type BadgeTone =
 export function getDifficultyTone(tier: DifficultyTier): BadgeTone {
   if (tier === 'Low') return 'success';
   if (tier === 'Medium') return 'warning';
-  return 'pink';
+  return 'danger';
 }
 
 export function getSkillClassificationTone(c: SkillClassification): BadgeTone {
@@ -28,7 +28,7 @@ export function getSkillClassificationTone(c: SkillClassification): BadgeTone {
     case 'Proficiency Gap':
       return 'warning';
     case 'Partially Available':
-      return 'lavender';
+      return 'warning';
     case 'Missing':
       return 'danger';
   }
@@ -39,9 +39,9 @@ export function getApplicationStatusTone(status: ApplicationStatus): BadgeTone {
     case 'Selected':
       return 'success';
     case 'Shortlisted':
-      return 'pink';
+      return 'warning';
     case 'Submitted':
-      return 'lavender';
+      return 'neutral';
     case 'Rejected':
       return 'danger';
   }
@@ -52,7 +52,7 @@ export function getMilestoneStatusTone(status: MilestoneStatus): BadgeTone {
     case 'Completed':
       return 'success';
     case 'In Progress':
-      return 'pink';
+      return 'warning';
     case 'Not Started':
       return 'neutral';
   }

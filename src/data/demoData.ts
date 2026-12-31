@@ -21,7 +21,7 @@ export const INITIAL_COMPANIES: Company[] = [
     description:
       'Develops field-ready diagnostics and crop health decision tools for smallholder horticulture cooperatives across western India.',
     logoInitials: 'AP',
-    accentBg: '#FCE4EF',
+    accentBg: '#F4F4F5',
   },
   {
     id: 'comp-nexagrid',
@@ -32,7 +32,7 @@ export const INITIAL_COMPANIES: Company[] = [
     description:
       'Builds microgrid telemetry, feeder load forecasting, and commercial energy optimization software for industrial parks.',
     logoInitials: 'NG',
-    accentBg: '#EEE8FB',
+    accentBg: '#F4F4F5',
   },
   {
     id: 'comp-precisioncraft',
@@ -43,7 +43,7 @@ export const INITIAL_COMPANIES: Company[] = [
     description:
       'Produces precision CNC automotive sub-assemblies with automated inline optical inspection.',
     logoInitials: 'PC',
-    accentBg: '#F7D6E6',
+    accentBg: '#E5E5E5',
   },
   {
     id: 'comp-vervecart',
@@ -54,7 +54,7 @@ export const INITIAL_COMPANIES: Company[] = [
     description:
       'Provides omnichannel merchandising intelligence and customer retention analytics for regional retail chains.',
     logoInitials: 'VC',
-    accentBg: '#EEE8FB',
+    accentBg: '#F4F4F5',
   },
 ];
 

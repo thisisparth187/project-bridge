@@ -38,19 +38,19 @@ export function ProjectProgressPanel({
     <div className="card-surface rounded-2xl p-5 space-y-5">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
-          <p className="text-xs font-medium uppercase tracking-wider text-[#77717D]">
+          <p className="text-xs font-medium uppercase tracking-wider text-[#525252]">
             Project Progress
           </p>
-          <h3 className="font-display text-lg font-semibold text-[#18151C] mt-0.5">
+          <h3 className="font-display text-lg font-semibold text-[#171717] mt-0.5">
             Current Phase: {currentPhase}
           </h3>
         </div>
         <div className="flex items-center gap-3">
           <div className="text-right">
-            <p className="font-display text-2xl font-bold text-[#18151C]">
+            <p className="font-display text-2xl font-bold text-[#171717]">
               {progressPercent}%
             </p>
-            <p className="text-xs text-[#77717D]">
+            <p className="text-xs text-[#525252]">
               {completedCount} of {ordered.length} milestones done
             </p>
           </div>
@@ -60,7 +60,7 @@ export function ProjectProgressPanel({
       <ProgressBar value={progressPercent} label="Project milestone completion" />
 
       {ordered.length === 0 ? (
-        <p className="text-sm text-[#77717D]">No milestones configured for this project yet.</p>
+        <p className="text-sm text-[#525252]">No milestones configured for this project yet.</p>
       ) : (
         <div className="space-y-2.5">
           {ordered.map((ms) => {
@@ -74,29 +74,29 @@ export function ProjectProgressPanel({
               ms.status === 'Completed'
                 ? 'text-emerald-600'
                 : ms.status === 'In Progress'
-                  ? 'text-[#D94F96]'
+                  ? 'text-[#171717]'
                   : 'text-[#B5AFBC]';
 
             return (
               <div
                 key={ms.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#EEE9EF] bg-[#FAF8FA]/70 px-4 py-3"
+                className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-[#E5E5E5] bg-[#FAFAFA]/70 px-4 py-3"
               >
                 <div className="flex items-start gap-3">
                   <Icon className={`w-4 h-4 mt-0.5 shrink-0 ${iconColor}`} />
                   <div>
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-medium text-[#18151C]">
+                      <span className="text-sm font-medium text-[#171717]">
                         {ms.order}. {ms.title}
                       </span>
                       <Badge tone={getMilestoneStatusTone(ms.status)}>{ms.status}</Badge>
                     </div>
-                    <p className="text-xs text-[#77717D] mt-0.5">{ms.description}</p>
+                    <p className="text-xs text-[#525252] mt-0.5">{ms.description}</p>
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pl-7 sm:pl-0">
-                  <span className="inline-flex items-center gap-1 text-xs text-[#77717D]">
+                  <span className="inline-flex items-center gap-1 text-xs text-[#525252]">
                     <Calendar className="w-3.5 h-3.5" />
                     {ms.dueDate}
                   </span>
@@ -108,7 +108,7 @@ export function ProjectProgressPanel({
                       onChange={(e) =>
                         onUpdateStatus(ms.id, e.target.value as MilestoneStatus)
                       }
-                      className="rounded-lg border border-[#EEE9EF] bg-white px-2.5 py-1 text-xs font-medium text-[#18151C] focus:border-[#E96BA8] focus:outline-none"
+                      className="rounded-lg border border-[#E5E5E5] bg-white px-2.5 py-1 text-xs font-medium text-[#171717] focus:border-[#262626] focus:outline-none"
                     >
                       {STATUS_OPTIONS.map((opt) => (
                         <option key={opt} value={opt}>

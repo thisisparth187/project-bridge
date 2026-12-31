@@ -152,7 +152,7 @@ export function CompanyNewProjectPage() {
       <div className="max-w-3xl mx-auto space-y-6">
         <Link
           to="/company/projects"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#77717D] hover:text-[#18151C]"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#525252] hover:text-[#171717]"
         >
           <ArrowLeft className="w-4 h-4" />
           Back to My Projects
@@ -160,10 +160,10 @@ export function CompanyNewProjectPage() {
 
         <div>
           <Badge tone="pink">Challenge Ingestion · {activeCompany.name}</Badge>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18151C] mt-2">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#171717] mt-2">
             Post an Industry Problem
           </h1>
-          <p className="text-sm text-[#77717D] mt-1">
+          <p className="text-sm text-[#525252] mt-1">
             Publish a challenge into the local dataset with automatic difficulty scoring and student skill matching.
           </p>
         </div>
@@ -181,10 +181,10 @@ export function CompanyNewProjectPage() {
               onClick={() => setStep(item.num as 1 | 2 | 3)}
               className={`rounded-xl border px-3 py-2.5 text-xs font-semibold text-left transition-colors cursor-pointer ${
                 step === item.num
-                  ? 'bg-[#FCE4EF] border-[#F7D6E6] text-[#B83B7B]'
+                  ? 'bg-[#F4F4F5] border-[#E5E5E5] text-[#171717]'
                   : step > item.num
                     ? 'bg-white border-[#D1FAE5] text-[#047857]'
-                    : 'bg-white border-[#EEE9EF] text-[#77717D]'
+                    : 'bg-white border-[#E5E5E5] text-[#525252]'
               }`}
             >
               {item.label}
@@ -202,7 +202,7 @@ export function CompanyNewProjectPage() {
           {step === 1 && (
             <div className="space-y-4">
               <div>
-                <label htmlFor="proj-title" className="block text-xs font-medium text-[#4C4752] mb-1">
+                <label htmlFor="proj-title" className="block text-xs font-medium text-[#404040] mb-1">
                   Project Title *
                 </label>
                 <input
@@ -212,12 +212,12 @@ export function CompanyNewProjectPage() {
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
                   placeholder="e.g. Real-Time Solar Microgrid Fault Classifier"
-                  className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
                 />
               </div>
 
               <div>
-                <label htmlFor="proj-desc" className="block text-xs font-medium text-[#4C4752] mb-1">
+                <label htmlFor="proj-desc" className="block text-xs font-medium text-[#404040] mb-1">
                   Problem Description *
                 </label>
                 <textarea
@@ -227,20 +227,20 @@ export function CompanyNewProjectPage() {
                   value={problemStatement}
                   onChange={(e) => setProblemStatement(e.target.value)}
                   placeholder="Describe the engineering challenge, data available (e.g. Python, Machine Learning, SQL, Computer Vision), and constraints..."
-                  className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                  className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717] focus:bg-white focus:border-[#262626] focus:outline-none"
                 />
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="proj-domain" className="block text-xs font-medium text-[#4C4752] mb-1">
+                  <label htmlFor="proj-domain" className="block text-xs font-medium text-[#404040] mb-1">
                     Domain
                   </label>
                   <select
                     id="proj-domain"
                     value={domain}
                     onChange={(e) => setDomain(e.target.value as ProjectDomain)}
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2.5 text-sm text-[#18151C]"
+                    className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2.5 text-sm text-[#171717]"
                   >
                     {DOMAINS.map((d) => (
                       <option key={d} value={d}>
@@ -251,7 +251,7 @@ export function CompanyNewProjectPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="proj-duration" className="block text-xs font-medium text-[#4C4752] mb-1">
+                  <label htmlFor="proj-duration" className="block text-xs font-medium text-[#404040] mb-1">
                     Duration (Weeks)
                   </label>
                   <input
@@ -264,14 +264,14 @@ export function CompanyNewProjectPage() {
                       const val = parseInt(e.target.value, 10);
                       if (Number.isFinite(val)) setDurationWeeks(Math.max(4, Math.min(24, val)));
                     }}
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
+                    className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717]"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="team-min" className="block text-xs font-medium text-[#4C4752] mb-1">
+                  <label htmlFor="team-min" className="block text-xs font-medium text-[#404040] mb-1">
                     Min Team Size
                   </label>
                   <input
@@ -284,11 +284,11 @@ export function CompanyNewProjectPage() {
                       const val = parseInt(e.target.value, 10);
                       if (Number.isFinite(val)) setTeamSizeMin(Math.max(2, Math.min(5, val)));
                     }}
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
+                    className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717]"
                   />
                 </div>
                 <div>
-                  <label htmlFor="team-max" className="block text-xs font-medium text-[#4C4752] mb-1">
+                  <label htmlFor="team-max" className="block text-xs font-medium text-[#404040] mb-1">
                     Max Team Size
                   </label>
                   <input
@@ -301,7 +301,7 @@ export function CompanyNewProjectPage() {
                       const val = parseInt(e.target.value, 10);
                       if (Number.isFinite(val)) setTeamSizeMax(Math.max(2, Math.min(6, val)));
                     }}
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
+                    className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717]"
                   />
                 </div>
               </div>
@@ -310,7 +310,7 @@ export function CompanyNewProjectPage() {
                 <button
                   type="button"
                   onClick={handleNextFromStep1}
-                  className="rounded-full bg-[#18151C] text-white px-6 py-2.5 text-sm font-medium cursor-pointer"
+                  className="rounded-full bg-[#171717] text-white px-6 py-2.5 text-sm font-medium cursor-pointer"
                 >
                   Next: Skills Required
                 </button>
@@ -321,30 +321,30 @@ export function CompanyNewProjectPage() {
           {step === 2 && (
             <div className="space-y-5">
               {/* Demo Rule-Based Skill Extractor */}
-              <div className="rounded-2xl border border-[#E0D6F8] bg-[#FAF8FA] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div className="rounded-2xl border border-[#D4D4D4] bg-[#FAFAFA] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="flex items-center gap-2">
-                    <ListFilter className="w-4 h-4 text-[#7E67C8]" />
-                    <span className="text-xs font-semibold text-[#18151C]">
+                    <ListFilter className="w-4 h-4 text-[#404040]" />
+                    <span className="text-xs font-semibold text-[#171717]">
                       Demo Rule-Based Skill Extraction
                     </span>
                     <Badge tone="lavender">Keyword Dictionary</Badge>
                   </div>
-                  <p className="text-xs text-[#77717D] mt-1">
+                  <p className="text-xs text-[#525252] mt-1">
                     Scans your problem description using a local keyword dictionary (no external AI) and populates editable skill suggestions.
                   </p>
                 </div>
                 <button
                   type="button"
                   onClick={handleExtractSkills}
-                  className="rounded-full bg-[#EEE8FB] hover:bg-[#E0D6F8] text-[#5A45A2] px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                  className="rounded-full bg-[#F4F4F5] hover:bg-[#D4D4D4] text-[#262626] px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Identify Skills from Description
                 </button>
               </div>
 
               {extractedNote && (
-                <p className="rounded-xl bg-[#FDF9FC] border border-[#F7D6E6] px-3.5 py-2.5 text-xs text-[#5B5561]">
+                <p className="rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] px-3.5 py-2.5 text-xs text-[#404040]">
                   {extractedNote}
                 </p>
               )}
@@ -355,7 +355,7 @@ export function CompanyNewProjectPage() {
                   aria-label="Select skill to add"
                   value={addSkillName}
                   onChange={(e) => setAddSkillName(e.target.value)}
-                  className="flex-1 rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2 text-xs text-[#18151C]"
+                  className="flex-1 rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2 text-xs text-[#171717]"
                 >
                   <option value="">Add skill requirement...</option>
                   {CANONICAL_SKILLS.filter(
@@ -370,7 +370,7 @@ export function CompanyNewProjectPage() {
                   type="button"
                   onClick={handleAddSkill}
                   disabled={!addSkillName}
-                  className="inline-flex items-center gap-1 rounded-xl bg-[#18151C] text-white px-4 py-2 text-xs font-medium disabled:opacity-40 cursor-pointer"
+                  className="inline-flex items-center gap-1 rounded-xl bg-[#171717] text-white px-4 py-2 text-xs font-medium disabled:opacity-40 cursor-pointer"
                 >
                   <Plus className="w-3.5 h-3.5" />
                   Add
@@ -379,7 +379,7 @@ export function CompanyNewProjectPage() {
 
               {/* Editable Skills Table */}
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between text-xs text-[#77717D]">
+                <div className="flex items-center justify-between text-xs text-[#525252]">
                   <span>Configured Skills ({skills.length})</span>
                   <span>Total Weight: {totalWeight}%</span>
                 </div>
@@ -387,16 +387,16 @@ export function CompanyNewProjectPage() {
                 {skills.map((req, idx) => (
                   <div
                     key={req.skillName}
-                    className="rounded-xl border border-[#EEE9EF] bg-white p-3 grid sm:grid-cols-12 gap-2.5 items-center"
+                    className="rounded-xl border border-[#E5E5E5] bg-white p-3 grid sm:grid-cols-12 gap-2.5 items-center"
                   >
-                    <span className="sm:col-span-4 text-sm font-medium text-[#18151C]">
+                    <span className="sm:col-span-4 text-sm font-medium text-[#171717]">
                       {req.skillName}
                     </span>
 
                     <div className="sm:col-span-3">
                       <label
                         htmlFor={`skill-prof-${idx}`}
-                        className="block text-[10px] text-[#77717D]"
+                        className="block text-[10px] text-[#525252]"
                       >
                         Min Prof ({req.requiredProficiency})
                       </label>
@@ -416,14 +416,14 @@ export function CompanyNewProjectPage() {
                             )
                           );
                         }}
-                        className="w-full accent-[#E96BA8]"
+                        className="w-full accent-[#262626]"
                       />
                     </div>
 
                     <div className="sm:col-span-2">
                       <label
                         htmlFor={`skill-weight-${idx}`}
-                        className="block text-[10px] text-[#77717D]"
+                        className="block text-[10px] text-[#525252]"
                       >
                         Weight %
                       </label>
@@ -444,7 +444,7 @@ export function CompanyNewProjectPage() {
                             )
                           );
                         }}
-                        className="w-full rounded-lg border border-[#EEE9EF] px-2 py-1 text-xs"
+                        className="w-full rounded-lg border border-[#E5E5E5] px-2 py-1 text-xs"
                       />
                     </div>
 
@@ -460,7 +460,7 @@ export function CompanyNewProjectPage() {
                             )
                           );
                         }}
-                        className="w-full rounded-lg border border-[#EEE9EF] px-2 py-1 text-xs"
+                        className="w-full rounded-lg border border-[#E5E5E5] px-2 py-1 text-xs"
                       >
                         <option value="Must-have">Must-have</option>
                         <option value="Nice-to-have">Nice-to-have</option>
@@ -474,7 +474,7 @@ export function CompanyNewProjectPage() {
                           setSkills((prev) => prev.filter((_, i) => i !== idx))
                         }
                         aria-label={`Remove ${req.skillName}`}
-                        className="text-[#77717D] hover:text-[#B91C1C]"
+                        className="text-[#525252] hover:text-[#B91C1C]"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -487,14 +487,14 @@ export function CompanyNewProjectPage() {
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="rounded-full border border-[#EEE9EF] px-5 py-2 text-xs font-medium text-[#18151C]"
+                  className="rounded-full border border-[#E5E5E5] px-5 py-2 text-xs font-medium text-[#171717]"
                 >
                   Back
                 </button>
                 <button
                   type="button"
                   onClick={handleNextFromStep2}
-                  className="rounded-full bg-[#18151C] text-white px-6 py-2.5 text-sm font-medium cursor-pointer"
+                  className="rounded-full bg-[#171717] text-white px-6 py-2.5 text-sm font-medium cursor-pointer"
                 >
                   Next: Outcomes
                 </button>
@@ -505,7 +505,7 @@ export function CompanyNewProjectPage() {
           {step === 3 && (
             <div className="space-y-4">
               <div>
-                <label htmlFor="proj-outcomes" className="block text-xs font-medium text-[#4C4752] mb-1">
+                <label htmlFor="proj-outcomes" className="block text-xs font-medium text-[#404040] mb-1">
                   Expected Deliverables (one per line)
                 </label>
                 <textarea
@@ -513,13 +513,13 @@ export function CompanyNewProjectPage() {
                   rows={4}
                   value={outcomesText}
                   onChange={(e) => setOutcomesText(e.target.value)}
-                  className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
+                  className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3.5 py-2.5 text-sm text-[#171717]"
                 />
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
                 <div>
-                  <label htmlFor="proj-type" className="block text-xs font-medium text-[#4C4752] mb-1">
+                  <label htmlFor="proj-type" className="block text-xs font-medium text-[#404040] mb-1">
                     Project Type
                   </label>
                   <select
@@ -533,7 +533,7 @@ export function CompanyNewProjectPage() {
                           | 'Applied Research'
                       )
                     }
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2.5 text-sm text-[#18151C]"
+                    className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2.5 text-sm text-[#171717]"
                   >
                     <option value="Capstone Project">Capstone Project</option>
                     <option value="Industry Internship">Industry Internship</option>
@@ -542,7 +542,7 @@ export function CompanyNewProjectPage() {
                 </div>
 
                 <div>
-                  <label htmlFor="proj-level" className="block text-xs font-medium text-[#4C4752] mb-1">
+                  <label htmlFor="proj-level" className="block text-xs font-medium text-[#404040] mb-1">
                     Preferred Student Level
                   </label>
                   <select
@@ -556,7 +556,7 @@ export function CompanyNewProjectPage() {
                           | 'Open to All Engineering Years'
                       )
                     }
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2.5 text-sm text-[#18151C]"
+                    className="w-full rounded-xl border border-[#E5E5E5] bg-[#FAFAFA] px-3 py-2.5 text-sm text-[#171717]"
                   >
                     <option value="3rd Year+">3rd Year+</option>
                     <option value="Final Year">Final Year</option>
@@ -567,7 +567,7 @@ export function CompanyNewProjectPage() {
                 </div>
               </div>
 
-              <div className="rounded-xl bg-[#FAF8FA] border border-[#EEE9EF] p-4 flex items-start gap-2.5 text-xs text-[#5B5561]">
+              <div className="rounded-xl bg-[#FAFAFA] border border-[#E5E5E5] p-4 flex items-start gap-2.5 text-xs text-[#404040]">
                 <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
                 <span>
                   Publishing adds this challenge directly to Student & Faculty discovery with an automatic 4-factor project difficulty calculation and default 5-stage milestones.
@@ -578,13 +578,13 @@ export function CompanyNewProjectPage() {
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="rounded-full border border-[#EEE9EF] px-5 py-2 text-xs font-medium text-[#18151C]"
+                  className="rounded-full border border-[#E5E5E5] px-5 py-2 text-xs font-medium text-[#171717]"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
-                  className="rounded-full bg-[#E96BA8] hover:bg-[#D94F96] text-white px-6 py-2.5 text-sm font-medium pill-shadow cursor-pointer"
+                  className="rounded-full bg-[#262626] hover:bg-[#171717] text-white px-6 py-2.5 text-sm font-medium pill-shadow cursor-pointer"
                 >
                   Save & Publish Project
                 </button>

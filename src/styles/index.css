@@ -1,35 +1,122 @@
 @import "tailwindcss";
 
+/*
+  Project Bridge design tokens — Swiss Minimal (Singularity UI skill).
+  User direction overrides the dealt palette: mostly monochrome, Uber-like
+  restraint. Colour is semantic only (matched / gap / missing), never decor.
+*/
+:root {
+  --palette: "project-bridge-monochrome";
+  --ground: #fafafa;
+  --ground-2: #f4f4f5;
+  --raised: #ffffff;
+  --ink: #171717;
+  --ink-2: #404040;
+  --ink-3: #525252;
+  --line: #e5e5e5;
+  --line-strong: #d4d4d4;
+  --accent: #171717;
+  --accent-hover: #262626;
+  --accent-ink: #ffffff;
+  --focus: #171717;
+  --positive: #166534;
+  --positive-bg: #f0fdf4;
+  --positive-line: #bbf7d0;
+  --warning: #92400e;
+  --warning-bg: #fffbeb;
+  --warning-line: #fde68a;
+  --negative: #991b1b;
+  --negative-bg: #fef2f2;
+  --negative-line: #fecaca;
+  --brand: #1d4ed8;
+  --brand-hover: #1e40af;
+  --brand-ink: #ffffff;
+  --brand-text: #1d4ed8;
+  --brand-soft: #eff6ff;
+  --highlight: #facc15;
+  --highlight-ink: #171717;
+  --shadow-float: 0 8px 24px -8px rgb(0 0 0 / 0.18);
+  --radius-control: 6px;
+  --radius-card: 8px;
+  --radius-frame: 12px;
+  color-scheme: light;
+}
+
+
+/* Dark theme: Swiss Minimal dark tokens, semantic colours re-checked for contrast. */
+:root[data-theme="dark"] {
+  --ground: #111111;
+  --ground-2: #1f1f1f;
+  --raised: #171717;
+  --ink: #fafafa;
+  --ink-2: #d4d4d4;
+  --ink-3: #a3a3a3;
+  --line: #2a2a2a;
+  --line-strong: #404040;
+  --accent: #fafafa;
+  --accent-hover: #e5e5e5;
+  --accent-ink: #171717;
+  --focus: #fafafa;
+  --positive: #86efac;
+  --positive-bg: #052e16;
+  --positive-line: #166534;
+  --warning: #fcd34d;
+  --warning-bg: #451a03;
+  --warning-line: #92400e;
+  --negative: #fca5a5;
+  --negative-bg: #450a0a;
+  --negative-line: #991b1b;
+  --brand: #2563eb;
+  --brand-hover: #1d4ed8;
+  --brand-ink: #ffffff;
+  --brand-text: #93c5fd;
+  --brand-soft: #172554;
+  --highlight: #facc15;
+  --highlight-ink: #171717;
+  --shadow-float: 0 8px 24px -8px rgb(0 0 0 / 0.6);
+  color-scheme: dark;
+}
+
 @theme {
-  --font-sans: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --font-display: "Plus Jakarta Sans", "DM Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+  --font-sans: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-display: "Hanken Grotesk", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-serif: "Instrument Serif", Georgia, Cambria, "Times New Roman", serif;
 
-  --color-bg-main: #FFFFFF;
-  --color-bg-secondary: #FAF8FA;
-  --color-soft-pink: #FCE4EF;
-  --color-blush: #F7D6E6;
-  --color-lavender: #EEE8FB;
-  --color-primary-pink: #E96BA8;
-  --color-deep-pink: #D94F96;
-  --color-text-primary: #18151C;
-  --color-text-secondary: #6E6875;
-  --color-border-subtle: #EEE9EF;
+  /* Legacy token names kept working, mapped onto the monochrome system. */
+  --color-bg-main: #ffffff;
+  --color-bg-secondary: #fafafa;
+  --color-soft-pink: #f4f4f5;
+  --color-blush: #e5e5e5;
+  --color-lavender: #f4f4f5;
+  --color-primary-pink: #171717;
+  --color-deep-pink: #171717;
+  --color-text-primary: #171717;
+  --color-text-secondary: #525252;
+  --color-border-subtle: #e5e5e5;
 }
 
 @layer base {
   html {
-    scroll-behavior: smooth;
     font-family: var(--font-sans);
-    color: var(--color-text-primary);
-    background-color: var(--color-bg-main);
+    color: var(--ink);
+    background-color: var(--ground);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
+  body {
+    font-size: 16px;
+    line-height: 1.55;
+  }
+
   h1, h2, h3, h4, .font-display {
     font-family: var(--font-display);
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
   }
 
   .font-serif-editorial {
@@ -37,41 +124,45 @@
     letter-spacing: -0.015em;
   }
 
+  ::selection {
+    background: var(--ink);
+    color: var(--accent-ink);
+  }
+
   *:focus-visible {
-    outline: 2px solid var(--color-primary-pink);
+    outline: 2px solid var(--focus);
     outline-offset: 2px;
   }
 }
 
-/* Soft editorial hero & CTA washes */
+/* Landing washes: neutral ground steps, no pastel gradients. */
 .bg-hero-pastel {
-  background:
-    radial-gradient(ellipse 65% 50% at 15% 15%, rgba(252, 228, 239, 0.55) 0%, transparent 65%),
-    radial-gradient(ellipse 60% 45% at 88% 20%, rgba(238, 232, 251, 0.6) 0%, transparent 65%),
-    linear-gradient(180deg, #FDF9FC 0%, #FFFFFF 100%);
+  background: linear-gradient(180deg, #ffffff 0%, var(--ground) 100%);
 }
 
 .bg-cta-pastel {
-  background: linear-gradient(135deg, #FCE4EF 0%, #F7D6E6 38%, #EEE8FB 100%);
+  background: var(--ground-2);
 }
 
 .card-surface {
-  background-color: #FFFFFF;
-  border: 1px solid #EEE9EF;
-  box-shadow: 0 2px 12px -4px rgba(24, 21, 28, 0.04), 0 1px 2px rgba(24, 21, 28, 0.02);
-  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-              box-shadow 0.24s cubic-bezier(0.22, 1, 0.36, 1),
-              border-color 0.24s ease;
+  background-color: var(--raised);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-card);
 }
 
-.card-surface-interactive:hover {
-  transform: translateY(-2px);
-  border-color: #EBC8D9;
-  box-shadow: 0 14px 32px -12px rgba(217, 79, 150, 0.14), 0 4px 10px -4px rgba(24, 21, 28, 0.04);
+.card-surface-interactive {
+  transition: border-color 160ms ease-out;
 }
 
+@media (hover: hover) and (pointer: fine) {
+  .card-surface-interactive:hover {
+    border-color: var(--line-strong);
+  }
+}
+
+/* Kept for legacy usages; primary buttons are flat ink now. */
 .pill-shadow {
-  box-shadow: 0 6px 18px -6px rgba(217, 79, 150, 0.35);
+  box-shadow: none;
 }
 
 /* Marquee animation (right to left) */
@@ -112,9 +203,8 @@
   );
 }
 
-/* Stacking deck card shadow for Explainable Matching */
 .stack-card-shadow {
-  box-shadow: 0 -8px 28px -12px rgba(24, 21, 28, 0.08), 0 18px 42px -16px rgba(24, 21, 28, 0.09);
+  box-shadow: 0 8px 24px -12px rgb(0 0 0 / 0.14);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -125,6 +215,7 @@
     animation: none;
   }
   .card-surface,
+  .card-surface-interactive,
   .card-surface-interactive:hover {
     transition: none;
     transform: none;
