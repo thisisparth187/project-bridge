@@ -6,7 +6,10 @@ import { WorkspaceLayout } from '../../components/layout/WorkspaceLayout';
 import { useDemo } from '../../context/DemoContext';
 import { CANONICAL_SKILLS } from '../../data/demoSkills';
 import type { ProjectDomain, ProjectSkillRequirement } from '../../types/domain';
-import { extractSkillsFromDescription } from '../../utils/skillExtraction';
+import {
+  extractSkillsFromDescription,
+  type ExtractedSkillSuggestion,
+} from '../../utils/skillExtraction';
 
 const DOMAINS: ProjectDomain[] = [
   'AI & Computer Vision',
@@ -17,30 +20,83 @@ const DOMAINS: ProjectDomain[] = [
   'EdTech & Accessibility',
 ];
 
+type Step = 1 | 2 | 3;
+
+interface FieldErrors {
+  title?: string;
+  summary?: string;
+  problemStatement?: string;
+  durationWeeks?: string;
+  teamSizeMin?: string;
+  teamSizeMax?: string;
+  skills?: string;
+  outcomes?: string;
+}
+
+function parseWholeNumber(raw: string): number | null {
+  if (!/^\d+$/.test(raw.trim())) return null;
+  const value = Number.parseInt(raw.trim(), 10);
+  return Number.isFinite(value) ? value : null;
+}
+
+/** Rescale weights proportionally so they total exactly 100 (min 1 each). */
+function normalizeWeights(skills: ProjectSkillRequirement[]): ProjectSkillRequirement[] {
+  if (skills.length === 0) return skills;
+  const total = skills.reduce((sum, s) => sum + Math.max(0, s.weight), 0);
+  const raw =
+    total > 0
+      ? skills.map((s) => (Math.max(0, s.weight) / total) * 100)
+      : skills.map(() => 100 / skills.length);
+  const floored = raw.map((v) => Math.max(1, Math.floor(v)));
+  let remainder = 100 - floored.reduce((sum, v) => sum + v, 0);
+  const byFraction = raw
+    .map((v, idx) => ({ idx, frac: v - Math.floor(v) }))
+    .sort((a, b) => b.frac - a.frac);
+  let cursor = 0;
+  while (remainder > 0 && byFraction.length > 0) {
+    floored[byFraction[cursor % byFraction.length].idx] += 1;
+    remainder -= 1;
+    cursor += 1;
+  }
+  while (remainder < 0) {
+    const idx = floored.indexOf(Math.max(...floored));
+    if (floored[idx] <= 1) break;
+    floored[idx] -= 1;
+    remainder += 1;
+  }
+  return skills.map((s, idx) => ({ ...s, weight: floored[idx] }));
+}
+
 export function CompanyNewProjectPage() {
   const { activeCompany, createProject } = useDemo();
   const navigate = useNavigate();
 
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<Step>(1);
+  const [attemptedSteps, setAttemptedSteps] = useState<Set<Step>>(new Set());
+  const [touched, setTouched] = useState<Set<string>>(new Set());
 
-  // Section 1: Basic Details
+  // Step 1: Basic details (numeric fields kept as raw text so invalid
+  // entries can be shown and corrected instead of silently clamped)
   const [title, setTitle] = useState('');
+  const [summary, setSummary] = useState('');
   const [problemStatement, setProblemStatement] = useState('');
   const [domain, setDomain] = useState<ProjectDomain>('AI & Computer Vision');
-  const [durationWeeks, setDurationWeeks] = useState(10);
-  const [teamSizeMin, setTeamSizeMin] = useState(3);
-  const [teamSizeMax, setTeamSizeMax] = useState(4);
+  const [durationWeeksRaw, setDurationWeeksRaw] = useState('10');
+  const [teamSizeMinRaw, setTeamSizeMinRaw] = useState('3');
+  const [teamSizeMaxRaw, setTeamSizeMaxRaw] = useState('4');
 
-  // Section 2: Skills Required
+  // Step 2: Skills
   const [skills, setSkills] = useState<ProjectSkillRequirement[]>([
     { skillName: 'Python', requiredProficiency: 80, weight: 40, criticality: 'Must-have' },
     { skillName: 'SQL', requiredProficiency: 70, weight: 30, criticality: 'Must-have' },
     { skillName: 'Data Analysis', requiredProficiency: 75, weight: 30, criticality: 'Nice-to-have' },
   ]);
-  const [extractedNote, setExtractedNote] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<ExtractedSkillSuggestion[] | null>(null);
+  const [selectedSuggestions, setSelectedSuggestions] = useState<Set<string>>(new Set());
+  const [extractionNote, setExtractionNote] = useState<string | null>(null);
   const [addSkillName, setAddSkillName] = useState('');
 
-  // Section 3: Outcomes
+  // Step 3: Outcomes
   const [outcomesText, setOutcomesText] = useState(
     'Reproducible dataset pipeline\nBenchmarked prototype model or system\nFinal presentation & evaluation report'
   );
@@ -50,29 +106,192 @@ export function CompanyNewProjectPage() {
   const [preferredLevel, setPreferredLevel] = useState<
     '3rd Year+' | 'Final Year' | 'Open to All Engineering Years'
   >('3rd Year+');
-  const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
+  const durationWeeks = parseWholeNumber(durationWeeksRaw);
+  const teamSizeMin = parseWholeNumber(teamSizeMinRaw);
+  const teamSizeMax = parseWholeNumber(teamSizeMaxRaw);
   const totalWeight = useMemo(
-    () => skills.reduce((sum, s) => sum + s.weight, 0),
+    () => skills.reduce((sum, s) => sum + (Number.isFinite(s.weight) ? s.weight : 0), 0),
     [skills]
   );
+  const outcomes = useMemo(
+    () =>
+      outcomesText
+        .split('\n')
+        .map((line) => line.trim())
+        .filter(Boolean),
+    [outcomesText]
+  );
+
+  const errors = useMemo<FieldErrors>(() => {
+    const next: FieldErrors = {};
+    const cleanTitle = title.trim();
+    if (cleanTitle.length < 8 || cleanTitle.length > 90) {
+      next.title = `Title must be 8–90 characters (currently ${cleanTitle.length}).`;
+    }
+    const cleanSummary = summary.trim();
+    if (cleanSummary.length < 30 || cleanSummary.length > 180) {
+      next.summary = `Summary must be 30–180 characters (currently ${cleanSummary.length}). It is the one-line pitch students see first.`;
+    }
+    const cleanProblem = problemStatement.trim();
+    if (cleanProblem.length < 80 || cleanProblem.length > 1500) {
+      next.problemStatement = `Problem description must be 80–1500 characters (currently ${cleanProblem.length}). Include the challenge, available data, and constraints.`;
+    }
+    if (durationWeeks === null || durationWeeks < 2 || durationWeeks > 24) {
+      next.durationWeeks = 'Duration must be a whole number of weeks between 2 and 24.';
+    }
+    if (teamSizeMin === null || teamSizeMin < 2 || teamSizeMin > 8) {
+      next.teamSizeMin = 'Minimum team size must be between 2 and 8.';
+    }
+    if (teamSizeMax === null || teamSizeMax < 2 || teamSizeMax > 8) {
+      next.teamSizeMax = 'Maximum team size must be between 2 and 8.';
+    } else if (teamSizeMin !== null && teamSizeMax < teamSizeMin) {
+      next.teamSizeMax = 'Maximum team size cannot be smaller than the minimum.';
+    }
+
+    const skillProblems: string[] = [];
+    if (skills.length < 3) skillProblems.push('add at least 3 skills');
+    if (!skills.some((s) => s.criticality === 'Must-have')) {
+      skillProblems.push('mark at least 1 skill as Must-have');
+    }
+    const names = skills.map((s) => s.skillName.trim().toLowerCase());
+    if (new Set(names).size !== names.length) skillProblems.push('remove duplicate skills');
+    if (
+      skills.some(
+        (s) =>
+          !Number.isInteger(s.requiredProficiency) ||
+          s.requiredProficiency < 10 ||
+          s.requiredProficiency > 100
+      )
+    ) {
+      skillProblems.push('keep every required proficiency between 10 and 100');
+    }
+    if (skills.some((s) => !Number.isInteger(s.weight) || s.weight < 1 || s.weight > 100)) {
+      skillProblems.push('keep every weight a whole number between 1 and 100');
+    }
+    if (totalWeight !== 100) {
+      skillProblems.push(`make the weights total exactly 100% (currently ${totalWeight}%)`);
+    }
+    if (skillProblems.length > 0) {
+      next.skills = `To continue: ${skillProblems.join('; ')}.`;
+    }
+
+    if (outcomes.length === 0) {
+      next.outcomes = 'List at least one expected deliverable, one per line.';
+    } else if (outcomes.length > 8) {
+      next.outcomes = 'Keep it to at most 8 deliverables.';
+    } else if (outcomes.some((o) => o.length < 5 || o.length > 140)) {
+      next.outcomes = 'Each deliverable must be 5–140 characters.';
+    }
+    return next;
+  }, [
+    title,
+    summary,
+    problemStatement,
+    durationWeeks,
+    teamSizeMin,
+    teamSizeMax,
+    skills,
+    totalWeight,
+    outcomes,
+  ]);
+
+  const stepValid = (candidate: Step): boolean => {
+    if (candidate === 1) {
+      return !(
+        errors.title ||
+        errors.summary ||
+        errors.problemStatement ||
+        errors.durationWeeks ||
+        errors.teamSizeMin ||
+        errors.teamSizeMax
+      );
+    }
+    if (candidate === 2) return !errors.skills;
+    return !errors.outcomes;
+  };
+
+  const markAttempted = (candidate: Step) =>
+    setAttemptedSteps((prev) => new Set(prev).add(candidate));
+  const markTouched = (field: string) =>
+    setTouched((prev) => new Set(prev).add(field));
+
+  const showError = (field: keyof FieldErrors, ownerStep: Step): string | undefined =>
+    touched.has(field) || attemptedSteps.has(ownerStep) ? errors[field] : undefined;
+
+  /** Backward is unrestricted; forward requires every earlier step valid. */
+  const goToStep = (target: Step) => {
+    if (target <= step) {
+      setStep(target);
+      return;
+    }
+    for (const candidate of [1, 2, 3] as Step[]) {
+      if (candidate >= target) break;
+      if (!stepValid(candidate)) {
+        markAttempted(candidate);
+        setStep(candidate);
+        return;
+      }
+    }
+    setStep(target);
+  };
+
+  const handleNext = () => {
+    if (!stepValid(step)) {
+      markAttempted(step);
+      return;
+    }
+    setStep((step + 1) as Step);
+  };
 
   const handleExtractSkills = () => {
-    const sourceText = `${title} ${problemStatement}`;
-    const suggestions = extractSkillsFromDescription(sourceText);
-    if (suggestions.length === 0) {
-      setExtractedNote(
-        'Demo keyword rule engine found no recognized terms yet. Mention keywords like Python, Machine Learning, Computer Vision, SQL, IoT, or React in your description.'
+    const found = extractSkillsFromDescription(`${title} ${summary} ${problemStatement}`);
+    if (found.length === 0) {
+      setSuggestions([]);
+      setSelectedSuggestions(new Set());
+      setExtractionNote(
+        'No recognized keywords yet. Mention skills like Python, Machine Learning, Computer Vision, SQL, IoT, or React in the title, summary, or problem description, then try again.'
       );
       return;
     }
-    setSkills(
-      suggestions.map(({ matchedKeywords: _mk, ...req }) => req)
+    setSuggestions(found);
+    // Pre-select only suggestions that are not already in the manual list.
+    setSelectedSuggestions(
+      new Set(
+        found
+          .filter((s) => !skills.some((existing) => existing.skillName === s.skillName))
+          .map((s) => s.skillName)
+      )
     );
-    setExtractedNote(
-      `Demo rule-based keyword match extracted ${suggestions.length} skills from your text (${suggestions
-        .map((s) => `${s.skillName} [${s.matchedKeywords[0]}]`)
-        .join(', ')}). Review and edit freely before publishing.`
+    setExtractionNote(
+      `Found ${found.length} suggestion${found.length === 1 ? '' : 's'}. Review the checklist — nothing is applied until you merge the selected ones.`
+    );
+  };
+
+  const handleMergeSuggestions = () => {
+    if (!suggestions) return;
+    const toAdd = suggestions.filter(
+      (s) =>
+        selectedSuggestions.has(s.skillName) &&
+        !skills.some((existing) => existing.skillName === s.skillName)
+    );
+    if (toAdd.length === 0) {
+      setExtractionNote('Nothing new selected — your skill list was left unchanged.');
+      return;
+    }
+    // Merge semantics: manual skills keep their proficiency/criticality;
+    // only the weights are rescaled so the total returns to 100%.
+    const merged = normalizeWeights([
+      ...skills,
+      ...toAdd.map(({ matchedKeywords: _mk, ...req }) => req),
+    ]);
+    setSkills(merged);
+    setSuggestions(null);
+    setSelectedSuggestions(new Set());
+    setExtractionNote(
+      `Merged ${toAdd.length} suggested skill${toAdd.length === 1 ? '' : 's'} (${toAdd
+        .map((s) => s.skillName)
+        .join(', ')}). Your existing skills were kept as-is; weights were rescaled to total 100%.`
     );
   };
 
@@ -91,53 +310,28 @@ export function CompanyNewProjectPage() {
     setAddSkillName('');
   };
 
-  const handleNextFromStep1 = () => {
-    if (title.trim().length < 5 || problemStatement.trim().length < 20) {
-      setErrorMsg('Please enter a project title (5+ chars) and a problem description (20+ chars).');
-      return;
-    }
-    setErrorMsg(null);
-    setStep(2);
-  };
-
-  const handleNextFromStep2 = () => {
-    if (skills.length === 0) {
-      setErrorMsg('Please include at least one required skill.');
-      return;
-    }
-    setErrorMsg(null);
-    setStep(3);
-  };
-
   const handlePublish = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!title.trim() || !problemStatement.trim() || skills.length === 0) {
-      setErrorMsg('Please complete all required project fields.');
-      return;
+    for (const candidate of [1, 2, 3] as Step[]) {
+      if (!stepValid(candidate)) {
+        markAttempted(candidate);
+        setStep(candidate);
+        return;
+      }
     }
-
-    const expectedOutcomes = outcomesText
-      .split('\n')
-      .map((line) => line.trim())
-      .filter(Boolean);
-
+    // stepValid(1) guarantees these parsed successfully.
     const created = createProject({
       title: title.trim(),
-      summary:
-        problemStatement.trim().slice(0, 145) +
-        (problemStatement.trim().length > 145 ? '...' : ''),
+      summary: summary.trim(),
       problemStatement: problemStatement.trim(),
       domain,
-      durationWeeks,
+      durationWeeks: durationWeeks!,
       durationLabel: `${durationWeeks} Weeks`,
-      teamSizeMin,
-      teamSizeMax: Math.max(teamSizeMin, teamSizeMax),
+      teamSizeMin: teamSizeMin!,
+      teamSizeMax: teamSizeMax!,
       projectType,
       preferredLevel,
-      expectedOutcomes:
-        expectedOutcomes.length > 0
-          ? expectedOutcomes
-          : ['Working prototype & evaluation summary'],
+      expectedOutcomes: outcomes,
       requiredSkills: skills,
       baseTechnicalComplexity: Math.round(
         skills.reduce((acc, s) => acc + s.requiredProficiency, 0) / skills.length
@@ -146,6 +340,25 @@ export function CompanyNewProjectPage() {
 
     navigate(`/company/projects/${created.id}`);
   };
+
+  const fieldError = (field: keyof FieldErrors, ownerStep: Step) => {
+    const message = showError(field, ownerStep);
+    if (!message) return null;
+    return (
+      <p id={`${field}-error`} role="alert" className="text-xs text-[#B91C1C] mt-1">
+        {message}
+      </p>
+    );
+  };
+
+  const inputClass = (invalid: boolean) =>
+    `w-full rounded-xl border bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:outline-none ${
+      invalid
+        ? 'border-[#FECACA] focus:border-[#B91C1C]'
+        : 'border-[#EEE9EF] focus:border-primary'
+    }`;
+
+  const allValid = stepValid(1) && stepValid(2) && stepValid(3);
 
   return (
     <WorkspaceLayout role="company">
@@ -159,46 +372,46 @@ export function CompanyNewProjectPage() {
         </Link>
 
         <div>
-          <Badge tone="pink">Challenge Ingestion · {activeCompany.name}</Badge>
+          <Badge tone="pink">Challenge Ingestion · {activeCompany.name} · Demo Mode</Badge>
           <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18151C] mt-2">
             Post an Industry Problem
           </h1>
           <p className="text-sm text-[#77717D] mt-1">
-            Publish a challenge into the local dataset with automatic difficulty scoring and student skill matching.
+            Publish a challenge into the local demo dataset. It is saved only in this
+            browser’s local storage — no server receives it — with a demo difficulty
+            estimate and student skill matching from self-reported skills.
           </p>
         </div>
 
-        {/* Stepper */}
+        {/* Stepper: forward jumps are gated on earlier steps being valid */}
         <div className="grid grid-cols-3 gap-2">
-          {[
-            { num: 1, label: '1. Basic Details' },
-            { num: 2, label: '2. Skills Required' },
-            { num: 3, label: '3. Outcomes & Publish' },
-          ].map((item) => (
+          {(
+            [
+              { num: 1, label: '1. Basic Details' },
+              { num: 2, label: '2. Skills Required' },
+              { num: 3, label: '3. Outcomes & Publish' },
+            ] as { num: Step; label: string }[]
+          ).map((item) => (
             <button
               key={item.num}
               type="button"
-              onClick={() => setStep(item.num as 1 | 2 | 3)}
+              onClick={() => goToStep(item.num)}
+              aria-current={step === item.num ? 'step' : undefined}
               className={`rounded-xl border px-3 py-2.5 text-xs font-semibold text-left transition-colors cursor-pointer ${
                 step === item.num
                   ? 'bg-[#FCE4EF] border-[#F7D6E6] text-[#B83B7B]'
-                  : step > item.num
+                  : stepValid(item.num)
                     ? 'bg-white border-[#D1FAE5] text-[#047857]'
                     : 'bg-white border-[#EEE9EF] text-[#77717D]'
               }`}
             >
               {item.label}
+              {stepValid(item.num) && step !== item.num ? ' ✓' : ''}
             </button>
           ))}
         </div>
 
-        {errorMsg && (
-          <div className="rounded-xl bg-[#FEF2F2] border border-[#FECACA] px-4 py-3 text-xs text-[#B91C1C]">
-            {errorMsg}
-          </div>
-        )}
-
-        <form onSubmit={handlePublish} className="card-surface rounded-2xl p-6 space-y-6">
+        <form onSubmit={handlePublish} noValidate className="card-surface rounded-2xl p-6 space-y-6">
           {step === 1 && (
             <div className="space-y-4">
               <div>
@@ -208,12 +421,41 @@ export function CompanyNewProjectPage() {
                 <input
                   id="proj-title"
                   type="text"
-                  required
                   value={title}
+                  maxLength={110}
+                  aria-invalid={Boolean(showError('title', 1))}
+                  aria-describedby={showError('title', 1) ? 'title-error' : 'title-hint'}
                   onChange={(e) => setTitle(e.target.value)}
+                  onBlur={() => markTouched('title')}
                   placeholder="e.g. Real-Time Solar Microgrid Fault Classifier"
-                  className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                  className={inputClass(Boolean(showError('title', 1)))}
                 />
+                <p id="title-hint" className="text-[11px] text-[#77717D] mt-1">
+                  8–90 characters.
+                </p>
+                {fieldError('title', 1)}
+              </div>
+
+              <div>
+                <label htmlFor="proj-summary" className="block text-xs font-medium text-[#4C4752] mb-1">
+                  Summary *
+                </label>
+                <input
+                  id="proj-summary"
+                  type="text"
+                  value={summary}
+                  maxLength={220}
+                  aria-invalid={Boolean(showError('summary', 1))}
+                  aria-describedby={showError('summary', 1) ? 'summary-error' : 'summary-hint'}
+                  onChange={(e) => setSummary(e.target.value)}
+                  onBlur={() => markTouched('summary')}
+                  placeholder="One line students see first, e.g. Classify microgrid faults from live telemetry in under a second."
+                  className={inputClass(Boolean(showError('summary', 1)))}
+                />
+                <p id="summary-hint" className="text-[11px] text-[#77717D] mt-1">
+                  30–180 characters ({summary.trim().length} so far).
+                </p>
+                {fieldError('summary', 1)}
               </div>
 
               <div>
@@ -223,12 +465,22 @@ export function CompanyNewProjectPage() {
                 <textarea
                   id="proj-desc"
                   rows={4}
-                  required
                   value={problemStatement}
+                  aria-invalid={Boolean(showError('problemStatement', 1))}
+                  aria-describedby={
+                    showError('problemStatement', 1)
+                      ? 'problemStatement-error'
+                      : 'problem-hint'
+                  }
                   onChange={(e) => setProblemStatement(e.target.value)}
+                  onBlur={() => markTouched('problemStatement')}
                   placeholder="Describe the engineering challenge, data available (e.g. Python, Machine Learning, SQL, Computer Vision), and constraints..."
-                  className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                  className={inputClass(Boolean(showError('problemStatement', 1)))}
                 />
+                <p id="problem-hint" className="text-[11px] text-[#77717D] mt-1">
+                  80–1500 characters ({problemStatement.trim().length} so far).
+                </p>
+                {fieldError('problemStatement', 1)}
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
@@ -252,64 +504,78 @@ export function CompanyNewProjectPage() {
 
                 <div>
                   <label htmlFor="proj-duration" className="block text-xs font-medium text-[#4C4752] mb-1">
-                    Duration (Weeks)
+                    Duration (Weeks) *
                   </label>
                   <input
                     id="proj-duration"
                     type="number"
-                    min={4}
+                    inputMode="numeric"
+                    min={2}
                     max={24}
-                    value={durationWeeks}
-                    onChange={(e) => {
-                      const val = parseInt(e.target.value, 10);
-                      if (Number.isFinite(val)) setDurationWeeks(Math.max(4, Math.min(24, val)));
-                    }}
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
+                    value={durationWeeksRaw}
+                    aria-invalid={Boolean(showError('durationWeeks', 1))}
+                    aria-describedby={
+                      showError('durationWeeks', 1) ? 'durationWeeks-error' : 'duration-hint'
+                    }
+                    onChange={(e) => setDurationWeeksRaw(e.target.value)}
+                    onBlur={() => markTouched('durationWeeks')}
+                    className={inputClass(Boolean(showError('durationWeeks', 1)))}
                   />
+                  <p id="duration-hint" className="text-[11px] text-[#77717D] mt-1">
+                    2–24 weeks. Milestone due dates are spread across this duration.
+                  </p>
+                  {fieldError('durationWeeks', 1)}
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label htmlFor="team-min" className="block text-xs font-medium text-[#4C4752] mb-1">
-                    Min Team Size
+                    Min Team Size *
                   </label>
                   <input
                     id="team-min"
                     type="number"
+                    inputMode="numeric"
                     min={2}
-                    max={5}
-                    value={teamSizeMin}
-                    onChange={(e) => {
-                      const val = parseInt(e.target.value, 10);
-                      if (Number.isFinite(val)) setTeamSizeMin(Math.max(2, Math.min(5, val)));
-                    }}
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
+                    max={8}
+                    value={teamSizeMinRaw}
+                    aria-invalid={Boolean(showError('teamSizeMin', 1))}
+                    aria-describedby={showError('teamSizeMin', 1) ? 'teamSizeMin-error' : undefined}
+                    onChange={(e) => setTeamSizeMinRaw(e.target.value)}
+                    onBlur={() => markTouched('teamSizeMin')}
+                    className={inputClass(Boolean(showError('teamSizeMin', 1)))}
                   />
+                  {fieldError('teamSizeMin', 1)}
                 </div>
                 <div>
                   <label htmlFor="team-max" className="block text-xs font-medium text-[#4C4752] mb-1">
-                    Max Team Size
+                    Max Team Size *
                   </label>
                   <input
                     id="team-max"
                     type="number"
+                    inputMode="numeric"
                     min={2}
-                    max={6}
-                    value={teamSizeMax}
-                    onChange={(e) => {
-                      const val = parseInt(e.target.value, 10);
-                      if (Number.isFinite(val)) setTeamSizeMax(Math.max(2, Math.min(6, val)));
-                    }}
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
+                    max={8}
+                    value={teamSizeMaxRaw}
+                    aria-invalid={Boolean(showError('teamSizeMax', 1))}
+                    aria-describedby={showError('teamSizeMax', 1) ? 'teamSizeMax-error' : 'team-hint'}
+                    onChange={(e) => setTeamSizeMaxRaw(e.target.value)}
+                    onBlur={() => markTouched('teamSizeMax')}
+                    className={inputClass(Boolean(showError('teamSizeMax', 1)))}
                   />
+                  <p id="team-hint" className="text-[11px] text-[#77717D] mt-1">
+                    Teams of 2–8; maximum must be at least the minimum.
+                  </p>
+                  {fieldError('teamSizeMax', 1)}
                 </div>
               </div>
 
               <div className="flex justify-end pt-2">
                 <button
                   type="button"
-                  onClick={handleNextFromStep1}
+                  onClick={handleNext}
                   className="rounded-full bg-[#18151C] text-white px-6 py-2.5 text-sm font-medium cursor-pointer"
                 >
                   Next: Skills Required
@@ -320,34 +586,122 @@ export function CompanyNewProjectPage() {
 
           {step === 2 && (
             <div className="space-y-5">
-              {/* Demo Rule-Based Skill Extractor */}
-              <div className="rounded-2xl border border-[#E0D6F8] bg-[#FAF8FA] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div>
-                  <div className="flex items-center gap-2">
-                    <ListFilter className="w-4 h-4 text-[#7E67C8]" />
-                    <span className="text-xs font-semibold text-[#18151C]">
-                      Demo Rule-Based Skill Extraction
-                    </span>
-                    <Badge tone="lavender">Keyword Dictionary</Badge>
+              <div className="rounded-2xl border border-[#E0D6F8] bg-[#FAF8FA] p-4 space-y-3">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <ListFilter className="w-4 h-4 text-[#7E67C8]" />
+                      <span className="text-xs font-semibold text-[#18151C]">
+                        Rule-based demo extraction
+                      </span>
+                      <Badge tone="lavender">Keyword Dictionary</Badge>
+                    </div>
+                    <p className="text-xs text-[#77717D] mt-1">
+                      Scans your title, summary, and problem description with a local
+                      keyword dictionary — no external AI. Suggestions are only merged
+                      into your list after you review them below; your manual skills are
+                      never replaced.
+                    </p>
                   </div>
-                  <p className="text-xs text-[#77717D] mt-1">
-                    Scans your problem description using a local keyword dictionary (no external AI) and populates editable skill suggestions.
-                  </p>
+                  <button
+                    type="button"
+                    onClick={handleExtractSkills}
+                    className="rounded-full bg-[#EEE8FB] hover:bg-[#E0D6F8] text-[#5A45A2] px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    Identify Skills from Description
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleExtractSkills}
-                  className="rounded-full bg-[#EEE8FB] hover:bg-[#E0D6F8] text-[#5A45A2] px-4 py-2 text-xs font-semibold whitespace-nowrap shrink-0 cursor-pointer"
-                >
-                  Identify Skills from Description
-                </button>
+
+                {extractionNote && (
+                  <p className="rounded-xl bg-[#FDF9FC] border border-[#F7D6E6] px-3.5 py-2.5 text-xs text-[#5B5561]">
+                    {extractionNote}
+                  </p>
+                )}
+
+                {suggestions && suggestions.length > 0 && (
+                  <div className="space-y-2">
+                    <p className="text-xs font-semibold text-[#18151C]">
+                      Suggested skills — tick the ones to merge
+                    </p>
+                    {suggestions.map((suggestion) => {
+                      const alreadyAdded = skills.some(
+                        (s) => s.skillName === suggestion.skillName
+                      );
+                      const checked =
+                        alreadyAdded || selectedSuggestions.has(suggestion.skillName);
+                      return (
+                        <label
+                          key={suggestion.skillName}
+                          className={`flex items-start gap-2.5 rounded-xl border px-3 py-2 text-xs ${
+                            alreadyAdded
+                              ? 'border-[#EEE9EF] bg-[#FAF8FA] text-[#77717D]'
+                              : 'border-[#E0D6F8] bg-white text-[#18151C] cursor-pointer'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            disabled={alreadyAdded}
+                            onChange={(e) =>
+                              setSelectedSuggestions((prev) => {
+                                const next = new Set(prev);
+                                if (e.target.checked) next.add(suggestion.skillName);
+                                else next.delete(suggestion.skillName);
+                                return next;
+                              })
+                            }
+                            className="mt-0.5 accent-primary"
+                          />
+                          <span>
+                            <strong>{suggestion.skillName}</strong> · {suggestion.criticality} ·
+                            proficiency {suggestion.requiredProficiency} · matched “
+                            {suggestion.matchedKeywords[0]}”
+                            {alreadyAdded && ' · already in your list (kept as-is)'}
+                          </span>
+                        </label>
+                      );
+                    })}
+                    <div className="flex flex-wrap items-center gap-2 pt-1">
+                      <button
+                        type="button"
+                        onClick={handleMergeSuggestions}
+                        className="rounded-full bg-[#18151C] text-white px-4 py-2 text-xs font-medium cursor-pointer"
+                      >
+                        Merge selected into my skills
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSuggestions(null);
+                          setSelectedSuggestions(new Set());
+                          setExtractionNote('Suggestions discarded — your skill list was left unchanged.');
+                        }}
+                        className="rounded-full border border-[#EEE9EF] bg-white px-4 py-2 text-xs font-medium text-[#18151C] cursor-pointer"
+                      >
+                        Discard suggestions
+                      </button>
+                      <span className="text-[11px] text-[#77717D]">
+                        Merging keeps your existing skills and settings; weights are
+                        rescaled to total 100%.
+                      </span>
+                    </div>
+                  </div>
+                )}
               </div>
 
-              {extractedNote && (
-                <p className="rounded-xl bg-[#FDF9FC] border border-[#F7D6E6] px-3.5 py-2.5 text-xs text-[#5B5561]">
-                  {extractedNote}
+              <div className="rounded-xl bg-[#FAF8FA] border border-[#EEE9EF] px-4 py-3 text-xs text-[#5B5561] space-y-1">
+                <p>
+                  <strong className="text-[#18151C]">How weights work:</strong> each
+                  skill’s weight is its share of the demo compatibility estimate, so
+                  weights must total exactly 100%. A 40% skill counts twice as much as
+                  a 20% skill. Required proficiency (10–100) is the level a student’s
+                  self-reported skill is compared against.
                 </p>
-              )}
+                <p>
+                  Configure at least 3 skills, including at least 1 Must-have. No
+                  duplicate skills.
+                </p>
+              </div>
 
               {/* Add Skill Row */}
               <div className="flex gap-2">
@@ -379,9 +733,29 @@ export function CompanyNewProjectPage() {
 
               {/* Editable Skills Table */}
               <div className="space-y-2.5">
-                <div className="flex items-center justify-between text-xs text-[#77717D]">
-                  <span>Configured Skills ({skills.length})</span>
-                  <span>Total Weight: {totalWeight}%</span>
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                  <span className="text-[#77717D]">Configured Skills ({skills.length})</span>
+                  <span className="flex items-center gap-2">
+                    <span
+                      aria-live="polite"
+                      className={
+                        totalWeight === 100
+                          ? 'font-semibold text-[#047857]'
+                          : 'font-semibold text-[#B91C1C]'
+                      }
+                    >
+                      Total weight: {totalWeight}% / 100%
+                    </span>
+                    {totalWeight !== 100 && skills.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setSkills((prev) => normalizeWeights(prev))}
+                        className="rounded-full border border-[#F7D6E6] bg-[#FCE4EF] px-3 py-1 font-medium text-[#B83B7B] cursor-pointer"
+                      >
+                        Normalize to 100%
+                      </button>
+                    )}
+                  </span>
                 </div>
 
                 {skills.map((req, idx) => (
@@ -398,25 +772,31 @@ export function CompanyNewProjectPage() {
                         htmlFor={`skill-prof-${idx}`}
                         className="block text-[10px] text-[#77717D]"
                       >
-                        Min Prof ({req.requiredProficiency})
+                        Required proficiency (10–100)
                       </label>
                       <input
                         id={`skill-prof-${idx}`}
-                        type="range"
-                        min={40}
-                        max={95}
-                        step={5}
-                        value={req.requiredProficiency}
+                        type="number"
+                        inputMode="numeric"
+                        min={10}
+                        max={100}
+                        value={Number.isFinite(req.requiredProficiency) ? req.requiredProficiency : ''}
+                        aria-invalid={
+                          attemptedSteps.has(2) &&
+                          (req.requiredProficiency < 10 || req.requiredProficiency > 100)
+                        }
+                        aria-describedby={showError('skills', 2) ? 'skills-error' : undefined}
                         onChange={(e) => {
-                          const val = parseInt(e.target.value, 10);
-                          if (!Number.isFinite(val)) return;
+                          const val = Number.parseInt(e.target.value, 10);
                           setSkills((prev) =>
                             prev.map((s, i) =>
-                              i === idx ? { ...s, requiredProficiency: val } : s
+                              i === idx
+                                ? { ...s, requiredProficiency: Number.isFinite(val) ? val : 0 }
+                                : s
                             )
                           );
                         }}
-                        className="w-full accent-[#E96BA8]"
+                        className="w-full rounded-lg border border-[#EEE9EF] px-2 py-1 text-xs"
                       />
                     </div>
 
@@ -430,17 +810,19 @@ export function CompanyNewProjectPage() {
                       <input
                         id={`skill-weight-${idx}`}
                         type="number"
-                        min={5}
-                        max={60}
-                        value={req.weight}
+                        inputMode="numeric"
+                        min={1}
+                        max={100}
+                        value={Number.isFinite(req.weight) ? req.weight : ''}
+                        aria-invalid={
+                          attemptedSteps.has(2) && (req.weight < 1 || req.weight > 100)
+                        }
+                        aria-describedby={showError('skills', 2) ? 'skills-error' : undefined}
                         onChange={(e) => {
-                          const val = parseInt(e.target.value, 10);
-                          if (!Number.isFinite(val)) return;
+                          const val = Number.parseInt(e.target.value, 10);
                           setSkills((prev) =>
                             prev.map((s, i) =>
-                              i === idx
-                                ? { ...s, weight: Math.max(5, Math.min(60, val)) }
-                                : s
+                              i === idx ? { ...s, weight: Number.isFinite(val) ? val : 0 } : s
                             )
                           );
                         }}
@@ -481,19 +863,20 @@ export function CompanyNewProjectPage() {
                     </div>
                   </div>
                 ))}
+                {fieldError('skills', 2)}
               </div>
 
               <div className="flex items-center justify-between pt-2">
                 <button
                   type="button"
                   onClick={() => setStep(1)}
-                  className="rounded-full border border-[#EEE9EF] px-5 py-2 text-xs font-medium text-[#18151C]"
+                  className="rounded-full border border-[#EEE9EF] px-5 py-2 text-xs font-medium text-[#18151C] cursor-pointer"
                 >
                   Back
                 </button>
                 <button
                   type="button"
-                  onClick={handleNextFromStep2}
+                  onClick={handleNext}
                   className="rounded-full bg-[#18151C] text-white px-6 py-2.5 text-sm font-medium cursor-pointer"
                 >
                   Next: Outcomes
@@ -506,15 +889,22 @@ export function CompanyNewProjectPage() {
             <div className="space-y-4">
               <div>
                 <label htmlFor="proj-outcomes" className="block text-xs font-medium text-[#4C4752] mb-1">
-                  Expected Deliverables (one per line)
+                  Expected Deliverables (one per line) *
                 </label>
                 <textarea
                   id="proj-outcomes"
                   rows={4}
                   value={outcomesText}
+                  aria-invalid={Boolean(showError('outcomes', 3))}
+                  aria-describedby={showError('outcomes', 3) ? 'outcomes-error' : 'outcomes-hint'}
                   onChange={(e) => setOutcomesText(e.target.value)}
-                  className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
+                  onBlur={() => markTouched('outcomes')}
+                  className={inputClass(Boolean(showError('outcomes', 3)))}
                 />
+                <p id="outcomes-hint" className="text-[11px] text-[#77717D] mt-1">
+                  At least one deliverable, up to 8, each 5–140 characters.
+                </p>
+                {fieldError('outcomes', 3)}
               </div>
 
               <div className="grid sm:grid-cols-2 gap-4">
@@ -567,28 +957,69 @@ export function CompanyNewProjectPage() {
                 </div>
               </div>
 
-              <div className="rounded-xl bg-[#FAF8FA] border border-[#EEE9EF] p-4 flex items-start gap-2.5 text-xs text-[#5B5561]">
-                <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
-                <span>
-                  Publishing adds this challenge directly to Student & Faculty discovery with an automatic 4-factor project difficulty calculation and default 5-stage milestones.
-                </span>
+              <div className="rounded-xl bg-[#FAF8FA] border border-[#EEE9EF] p-4 space-y-2 text-xs text-[#5B5561]">
+                <p className="flex items-start gap-2.5">
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+                  <span>
+                    Publishing saves this challenge to local demo storage, where it
+                    appears in student and faculty discovery with a demo difficulty
+                    estimate and 5 default milestones spread across your chosen
+                    duration. Nothing is sent to a server.
+                  </span>
+                </p>
+                <ul className="space-y-1 pl-6">
+                  {(
+                    [
+                      { num: 1, label: 'Basic details' },
+                      { num: 2, label: `Skills (${skills.length}, weights ${totalWeight}%)` },
+                      { num: 3, label: `Outcomes (${outcomes.length} deliverables)` },
+                    ] as { num: Step; label: string }[]
+                  ).map((item) => (
+                    <li key={item.num} className="flex items-center gap-2">
+                      <span aria-hidden="true">{stepValid(item.num) ? '✓' : '✗'}</span>
+                      <span>
+                        {item.label}
+                        {stepValid(item.num) ? ' — ready' : ' — needs attention'}
+                      </span>
+                      {!stepValid(item.num) && (
+                        <button
+                          type="button"
+                          onClick={() => goToStep(item.num)}
+                          className="font-medium text-[#B83B7B] underline cursor-pointer"
+                        >
+                          Fix
+                        </button>
+                      )}
+                    </li>
+                  ))}
+                </ul>
               </div>
 
               <div className="flex items-center justify-between pt-2">
                 <button
                   type="button"
                   onClick={() => setStep(2)}
-                  className="rounded-full border border-[#EEE9EF] px-5 py-2 text-xs font-medium text-[#18151C]"
+                  className="rounded-full border border-[#EEE9EF] px-5 py-2 text-xs font-medium text-[#18151C] cursor-pointer"
                 >
                   Back
                 </button>
                 <button
                   type="submit"
-                  className="rounded-full bg-[#E96BA8] hover:bg-[#D94F96] text-white px-6 py-2.5 text-sm font-medium pill-shadow cursor-pointer"
+                  aria-disabled={!allValid}
+                  className={`rounded-full text-white px-6 py-2.5 text-sm font-medium pill-shadow cursor-pointer ${
+                    allValid
+                      ? 'bg-primary hover:bg-primary-hover'
+                      : 'bg-[#D8B7CB] hover:bg-primary-hover'
+                  }`}
                 >
-                  Save & Publish Project
+                  Save & Publish Project (Demo)
                 </button>
               </div>
+              {!allValid && (
+                <p className="text-[11px] text-[#77717D] text-right">
+                  Publishing stays blocked until every section above is valid.
+                </p>
+              )}
             </div>
           )}
         </form>

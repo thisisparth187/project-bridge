@@ -22,7 +22,7 @@ const HERO_ILLUSTRATIONS = [
     src: '/illustrations/hero-mentor.png',
     alt: 'Mentor guiding a student on a laptop',
     label: '01 · Guidance',
-    caption: 'Faculty & industry mentors review progress alongside student teams.',
+    caption: 'Faculty advisors and industry mentors review progress alongside student teams.',
     imgClass: 'object-cover object-center',
   },
   {
@@ -36,7 +36,7 @@ const HERO_ILLUSTRATIONS = [
     src: '/illustrations/hero-review.png',
     alt: 'Team presenting concept and strategy around a whiteboard',
     label: '03 · Outcomes',
-    caption: 'Cohorts present working solutions back to partner companies.',
+    caption: 'Cohorts present working solutions back to the sponsoring company.',
     imgClass: 'object-cover object-center scale-[1.08]',
   },
 ];
@@ -45,21 +45,21 @@ const HERO_HEADLINE_POPUPS = [
   {
     label: 'Join as Student',
     className:
-      'bg-[#E96BA8] text-white shadow-[0_12px_26px_-8px_rgba(217,79,150,0.45)] md:absolute md:-left-2 lg:-left-6 md:top-1',
+      'bg-primary text-white shadow-[0_12px_26px_-8px_rgba(217,79,150,0.45)] md:absolute md:-left-2 lg:-left-6 md:top-1',
     fromRotation: -12,
     toRotation: -4,
   },
   {
     label: 'Explore Projects',
     className:
-      'bg-[#18151C] text-white shadow-[0_12px_26px_-8px_rgba(24,21,28,0.35)] md:absolute md:-right-2 lg:-right-6 md:top-14',
+      'bg-ink text-white shadow-[0_12px_26px_-8px_rgba(24,21,28,0.35)] md:absolute md:-right-2 lg:-right-6 md:top-14',
     fromRotation: 12,
     toRotation: 3,
   },
   {
     label: 'Post a Problem',
     className:
-      'bg-white border border-[#E6DFEA] text-[#18151C] shadow-[0_10px_24px_-8px_rgba(24,21,28,0.12)] md:absolute md:right-2 lg:-right-2 md:-bottom-4',
+      'bg-white border border-line-strong text-ink shadow-[0_10px_24px_-8px_rgba(24,21,28,0.12)] md:absolute md:right-2 lg:-right-2 md:-bottom-4',
     fromRotation: -10,
     toRotation: -3,
   },
@@ -168,17 +168,17 @@ export function LandingPage() {
   };
 
   return (
-    <div ref={containerRef} className="min-h-screen bg-white text-[#18151C]">
+    <div ref={containerRef} className="min-h-screen bg-white text-ink">
       <PublicNavbar />
 
       {/* Section 1: Centered Editorial Hero with Uploaded Illustrations */}
-      <section className="relative bg-hero-pastel border-b border-[#EEE9EF]">
-        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-14 pb-16 sm:pt-20 sm:pb-20">
+      <section className="relative bg-hero-pastel border-b border-line">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 pt-12 pb-14 sm:pt-16 sm:pb-16">
           <div className="mx-auto max-w-3xl text-center space-y-6">
             <div ref={headlineRef} className="relative md:pb-5">
-              <h1 className="hero-stagger font-display text-4xl sm:text-5xl lg:text-[62px] font-bold tracking-tight text-[#18151C] leading-[1.08]">
+              <h1 className="hero-stagger font-display text-4xl sm:text-5xl lg:text-[52px] font-bold tracking-tight text-ink leading-[1.08]">
                 <span className="block">Where industry</span>
-                <span className="my-1.5 inline-block -rotate-1 rounded-2xl bg-gradient-to-r from-[#E96BA8] to-[#D94F96] px-6 py-1 text-white shadow-[0_14px_28px_-10px_rgba(217,79,150,0.5)]">
+                <span className="my-1.5 inline-block -rotate-1 rounded-2xl bg-gradient-to-r from-primary to-primary-hover px-5 py-1 text-white shadow-[0_14px_28px_-10px_rgba(217,79,150,0.5)]">
                   challenges
                 </span>
                 <span className="block">meet emerging talent.</span>
@@ -201,6 +201,23 @@ export function LandingPage() {
 
             <HeroScrollShowcase />
 
+            <div className="hero-stagger space-y-3">
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <Link to="/login" className="btn-primary px-6 py-3 text-sm">
+                  Enter the demo
+                </Link>
+                <a href="#how-it-works" className="btn-secondary px-6 py-3 text-sm">
+                  See how it works
+                </a>
+              </div>
+              <p className="mx-auto max-w-xl text-xs leading-relaxed text-muted">
+                Interactive prototype: companies, students, faculty, and industry
+                mentors below are synthetic demo data stored locally in your
+                browser. Skill levels are self-reported and match scores are
+                explainable demo estimates, not verified credentials.
+              </p>
+            </div>
+
             {/* Minimal Search Field */}
             <form
               onSubmit={handleHeroSearch}
@@ -208,8 +225,8 @@ export function LandingPage() {
               role="search"
               aria-label="Search industry challenges"
             >
-              <div className="flex items-center gap-2 rounded-full bg-white border border-[#E6DFEA] pl-4 pr-1.5 py-1.5 shadow-xs focus-within:border-[#D94F96]">
-                <Search className="w-4 h-4 text-[#8A8391] shrink-0" />
+              <div className="flex items-center gap-2 rounded-full bg-white border border-line-strong pl-4 pr-1.5 py-1.5 shadow-xs focus-within:border-primary">
+                <Search className="w-4 h-4 text-muted shrink-0" />
                 <input
                   id="hero-project-search"
                   name="hero-project-search"
@@ -218,11 +235,11 @@ export function LandingPage() {
                   value={heroQuery}
                   onChange={(e) => setHeroQuery(e.target.value)}
                   placeholder="Search briefs by skill or domain..."
-                  className="flex-1 bg-transparent py-1 text-sm text-[#18151C] placeholder:text-[#948D9A] focus:outline-none min-w-0"
+                  className="flex-1 bg-transparent py-1 text-sm text-ink placeholder:text-muted focus:outline-none min-w-0"
                 />
                 <button
                   type="submit"
-                  className="rounded-full bg-[#FCE4EF] hover:bg-[#F7D6E6] text-[#B83B7B] px-4 py-1.5 text-xs font-semibold transition-colors shrink-0 cursor-pointer"
+                  className="btn-primary px-4 py-1.5 text-xs font-semibold transition-colors shrink-0 cursor-pointer"
                 >
                   Search
                 </button>
@@ -231,24 +248,24 @@ export function LandingPage() {
           </div>
 
           {/* 3 Uploaded Collaboration Illustrations Triptych */}
-          <div className="hero-stagger mt-14 sm:mt-16 grid gap-5 md:grid-cols-3">
+          <div className="hero-stagger mt-10 sm:mt-12 grid gap-5 md:grid-cols-3">
             {HERO_ILLUSTRATIONS.map((item) => (
               <figure
                 key={item.src}
-                className="group rounded-2xl bg-white border border-[#EEE9EF] overflow-hidden shadow-[0_10px_28px_-14px_rgba(24,21,28,0.1)]"
+                className="group rounded-2xl bg-white border border-line overflow-hidden shadow-[0_10px_28px_-14px_rgba(24,21,28,0.1)]"
               >
-                <div className="aspect-[16/10] w-full overflow-hidden bg-[#F7F6F8]">
+                <div className="aspect-[16/10] w-full overflow-hidden bg-surface-muted">
                   <img
                     src={item.src}
                     alt={item.alt}
                     className={`h-full w-full transition-transform duration-500 group-hover:scale-[1.03] ${item.imgClass}`}
                   />
                 </div>
-                <figcaption className="px-5 py-4 border-t border-[#EEE9EF] bg-white">
-                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#D94F96]">
+                <figcaption className="px-5 py-4 border-t border-line bg-white">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-primary">
                     {item.label}
                   </p>
-                  <p className="text-sm text-[#4C4752] mt-1 leading-snug">
+                  <p className="text-sm text-body mt-1 leading-snug">
                     {item.caption}
                   </p>
                 </figcaption>
@@ -262,38 +279,38 @@ export function LandingPage() {
       <CompanyLogoMarquee />
 
       {/* Section 3: Aesthetic Editorial KPI Band */}
-      <section className="py-20 bg-white border-b border-[#EEE9EF] reveal-section">
+      <section className="py-14 sm:py-16 bg-white border-b border-line reveal-section">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-10 border-b border-[#EEE9EF]">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D94F96]">
-              Platform Snapshot
+          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-2 pb-10 border-b border-line">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
+              Demo dataset snapshot
             </p>
-            <p className="text-xs text-[#8A8391]">
-              Illustrative counts from the local synthetic prototype dataset
+            <p className="text-xs text-muted">
+              Counts from the local synthetic prototype dataset — not live platform totals
             </p>
           </div>
 
-          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-[#EEE9EF]">
+          <div className="grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-line">
             {[
               {
                 value: String(state.projects.length).padStart(2, '0'),
                 label: 'Industry Briefs',
-                detail: 'Structured problems from partner companies ready for student teams.',
+                detail: 'Sample structured problems ready for student teams in the demo.',
               },
               {
                 value: String(state.students.length).padStart(2, '0'),
                 label: 'Student Profiles',
-                detail: 'Engineers mapped by explicit skill proficiency and project goals.',
+                detail: 'Synthetic profiles mapped by self-reported skill proficiency and goals.',
               },
               {
                 value: String(state.faculty.length).padStart(2, '0'),
                 label: 'Faculty Advisors',
-                detail: 'Academic mentors matched to briefs by domain overlap.',
+                detail: 'Synthetic academic mentors matched to briefs by listed domain overlap.',
               },
               {
                 value: String(state.teams.length).padStart(2, '0'),
                 label: 'Active Cohorts',
-                detail: 'Complementary teams tracking milestones through final review.',
+                detail: 'Sample complementary teams tracking milestones through final review.',
               },
             ].map((kpi, idx) => (
               <div
@@ -307,17 +324,17 @@ export function LandingPage() {
                 } ${idx % 2 === 1 ? 'pl-6 sm:pl-8 lg:pl-8' : 'pr-4 sm:pr-8'}`}
               >
                 <div>
-                  <p className="font-serif-editorial text-5xl sm:text-6xl lg:text-[68px] leading-none text-[#18151C] tabular-nums">
+                  <p className="font-serif-editorial text-4xl sm:text-5xl lg:text-[56px] leading-none text-ink tabular-nums">
                     {kpi.value}
-                    <span className="text-[#E96BA8]">.</span>
+                    <span className="text-primary" aria-hidden="true">.</span>
                   </p>
-                  <div className="mt-4 h-[2px] w-8 bg-[#F2BDD8]" aria-hidden="true" />
+                  <div className="mt-4 h-[2px] w-8 bg-primary-blush" aria-hidden="true" />
                 </div>
                 <div>
-                  <p className="font-display text-sm font-semibold text-[#18151C]">
+                  <p className="font-display text-sm font-semibold text-ink">
                     {kpi.label}
                   </p>
-                  <p className="text-xs text-[#6E6875] mt-1 leading-relaxed">
+                  <p className="text-xs text-subtle mt-1 leading-relaxed">
                     {kpi.detail}
                   </p>
                 </div>
@@ -334,57 +351,57 @@ export function LandingPage() {
       />
 
       {/* Section 6: How It Works — Plain Editorial Process */}
-      <section id="how-it-works" className="py-24 bg-white reveal-section">
+      <section id="how-it-works" className="py-16 sm:py-20 bg-white reveal-section">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="max-w-2xl">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D94F96]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
               Workflow
             </p>
-            <h2 className="font-display text-3xl sm:text-4xl font-bold text-[#18151C] mt-3">
+            <h2 className="font-display text-3xl sm:text-4xl font-bold text-ink mt-3">
               From problem statement to final presentation
             </h2>
           </div>
 
-          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4 border-t border-[#EEE9EF] pt-10">
+          <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-4 border-t border-line pt-10">
             {[
               {
                 step: '01',
-                owner: 'Companies',
+                owner: '1 · Company',
                 title: 'Publish a scoped brief',
                 desc: 'Describe the problem, outcomes, and duration. Rule-based extraction suggests editable skill requirements.',
               },
               {
                 step: '02',
-                owner: 'Students',
+                owner: '2 · Student',
                 title: 'Assess fit & gaps',
-                desc: 'Students compare their skill profile against each requirement and see exact proficiency gaps before applying.',
+                desc: 'Students compare their self-reported skill profile against each requirement and see exact proficiency gaps before applying.',
               },
               {
                 step: '03',
-                owner: 'Cohorts & Mentors',
+                owner: '3 · Faculty + Industry Mentor',
                 title: 'Form teams & pair advisors',
-                desc: 'Build a 3–5 person complementary team and match faculty and company engineers with relevant expertise.',
+                desc: 'Build a 3–5 person complementary team, then pair a faculty advisor with an industry mentor from the sponsor company.',
               },
               {
                 step: '04',
-                owner: 'All Three Sides',
+                owner: '4 · All four parties',
                 title: 'Track milestones together',
                 desc: 'Follow progress through requirement analysis, data prep, modeling, testing, and final review.',
               },
             ].map((item) => (
               <div key={item.step} className="space-y-3">
-                <div className="flex items-baseline justify-between border-b border-[#EEE9EF] pb-2">
-                  <span className="font-serif-editorial text-3xl text-[#D94F96]">
+                <div className="flex items-baseline justify-between border-b border-line pb-2">
+                  <span className="font-serif-editorial text-3xl text-primary">
                     {item.step}
                   </span>
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#77717D]">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-muted">
                     {item.owner}
                   </span>
                 </div>
-                <h3 className="font-display text-lg font-semibold text-[#18151C]">
+                <h3 className="font-display text-lg font-semibold text-ink">
                   {item.title}
                 </h3>
-                <p className="text-sm text-[#6E6875] leading-relaxed">{item.desc}</p>
+                <p className="text-sm text-subtle leading-relaxed">{item.desc}</p>
               </div>
             ))}
           </div>
@@ -398,21 +415,21 @@ export function LandingPage() {
       <EditorialTestimonialSection />
 
       {/* Section 9: Final Pastel CTA */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 reveal-section">
-        <div className="mx-auto max-w-6xl rounded-3xl bg-cta-pastel border border-[#F2D5E4] px-6 py-16 sm:px-14 text-center space-y-5">
-          <h2 className="font-serif-editorial text-4xl sm:text-5xl lg:text-[54px] text-[#18151C] leading-[1.08]">
+      <section className="py-14 sm:py-16 px-4 sm:px-6 lg:px-8 reveal-section">
+        <div className="mx-auto max-w-6xl rounded-3xl bg-cta-pastel border border-primary-blush px-5 py-12 sm:px-12 text-center space-y-5">
+          <h2 className="font-serif-editorial text-3xl sm:text-4xl lg:text-[44px] text-ink leading-[1.08]">
             Build something that matters.
           </h2>
-          <p className="text-base text-[#4C4752] max-w-xl mx-auto">
-            Bring students, educators, and engineering teams together around real-world
-            problems worth solving.
+          <p className="text-base text-body max-w-xl mx-auto">
+            Bring companies, students, faculty, and industry mentors together around
+            scoped problems worth solving. This is a demo with synthetic local data.
           </p>
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <Link
-              to="/login?role=student"
-              className="rounded-full bg-[#18151C] hover:bg-[#2E2935] text-white px-7 py-3 text-sm font-medium transition-colors"
-            >
-              Create Profile
+            <Link to="/login" className="btn-primary px-7 py-3 text-sm">
+              Enter the demo
+            </Link>
+            <Link to="/login?role=company" className="btn-secondary px-7 py-3 text-sm">
+              Try the company view
             </Link>
           </div>
         </div>

@@ -40,12 +40,12 @@ const FOOTER_COLUMNS: FooterColumn[] = [
   {
     heading: 'Capabilities',
     links: [
-      { label: 'AI Skill Extraction', to: '/#intelligence' },
+      { label: 'Skill Requirement Review', to: '/#intelligence' },
       { label: 'Proficiency Gap Matrix', to: '/#intelligence' },
-      { label: 'GitHub & LinkedIn Sync', to: '/login?role=student' },
+      { label: 'Student Skill Profile', to: '/login?role=student' },
       { label: 'Complementary Squads', to: '/#how-it-works' },
       { label: 'Milestone Tracking', to: '/#how-it-works' },
-      { label: 'Cohort Outcomes', to: '/#testimonials' },
+      { label: 'Illustrative Demo Stories', to: '/#testimonials' },
     ],
   },
   {
@@ -54,7 +54,7 @@ const FOOTER_COLUMNS: FooterColumn[] = [
       { label: 'Academic Integrity', to: '/#how-it-works' },
       { label: 'Transparent Rubrics', to: '/#intelligence' },
       { label: 'Role-Based Access', to: '/login', external: true },
-      { label: 'Partner Guidelines', to: '/#testimonials' },
+      { label: 'Demo Transparency', to: '/#testimonials' },
       { label: 'Brief Moderation', to: '/#for-users' },
     ],
   },
@@ -92,7 +92,7 @@ function BridgeStickerArt() {
         viewBox="0 0 310 136"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="w-[290px] sm:w-[330px] h-auto overflow-visible transition-transform duration-300 ease-out group-hover:scale-[1.03]"
+        className="w-[min(290px,80vw)] sm:w-[330px] h-auto overflow-visible transition-transform duration-300 ease-out motion-safe:group-hover:scale-[1.03]"
       >
         {/* Background offset colorful sticker badges */}
         <g transform="rotate(-7 95 45)">
@@ -239,7 +239,7 @@ export function Footer() {
   const [subscribedEmail, setSubscribedEmail] = useState<string | null>(null);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    window.scrollTo({ top: 0, behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
   };
 
   const handleSubscribe = (e: React.FormEvent) => {
@@ -259,22 +259,22 @@ export function Footer() {
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-8 gap-y-10">
             {FOOTER_COLUMNS.map((column) => (
               <div key={column.heading}>
-                <h3 className="text-[13px] font-semibold text-[#18151C] tracking-tight">
+                <h3 className="text-[13px] font-semibold text-ink tracking-tight">
                   {column.heading}
                 </h3>
-                <ul className="mt-4 space-y-2.5 text-[13.5px] leading-snug text-[#635D6A]">
+                <ul className="mt-4 space-y-2.5 text-[13.5px] leading-snug text-body">
                   {column.links.map((item) => {
                     const content = (
                       <>
                         <span>{item.label}</span>
                         {item.external && (
-                          <ArrowUpRight className="w-3 h-3 text-[#9B94A3] transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#D94F96]" />
+                          <ArrowUpRight className="w-3 h-3 text-muted transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary" />
                         )}
                       </>
                     );
 
                     const className =
-                      'group inline-flex items-center gap-1 hover:text-[#18151C] transition-colors';
+                      'group inline-flex items-center gap-1 hover:text-ink transition-colors';
 
                     if (item.isMailto) {
                       return (
@@ -311,57 +311,24 @@ export function Footer() {
 
           {/* Copyright + Monochrome Social / Utility Icons */}
           <div className="mt-16 sm:mt-20 pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <p className="text-[13px] text-[#66606D]">
+            <p className="text-[13px] text-muted">
               © Project Bridge 2026. All rights reserved
             </p>
 
-            <div className="flex items-center gap-5 text-[#2D2833]">
+            <div className="flex items-center gap-5 text-ink-soft">
               <a
                 href={`mailto:${BRAND_CONFIG.contactEmail}`}
                 aria-label="Email Project Bridge"
-                className="hover:text-[#D94F96] transition-colors"
+                className="hover:text-primary transition-colors"
               >
                 <Mail className="w-4 h-4" />
-              </a>
-              <a
-                href="https://x.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Project Bridge on X"
-                className="hover:text-[#D94F96] transition-colors"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z" />
-                </svg>
-              </a>
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Project Bridge on LinkedIn"
-                className="hover:text-[#D94F96] transition-colors"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                </svg>
-              </a>
-              <a
-                href="https://github.com"
-                target="_blank"
-                rel="noreferrer"
-                aria-label="Project Bridge on GitHub"
-                className="hover:text-[#D94F96] transition-colors"
-              >
-                <svg className="w-4 h-4 fill-current" viewBox="0 0 24 24" aria-hidden="true">
-                  <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z" />
-                </svg>
               </a>
               <button
                 type="button"
                 onClick={scrollToTop}
                 aria-label="Back to top"
                 title="Back to top"
-                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-[#DCD6E0] bg-white text-[#2D2833] hover:border-[#D94F96] hover:text-[#D94F96] transition-colors cursor-pointer"
+                className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-line-strong bg-white text-ink-soft hover:border-primary hover:text-primary transition-colors cursor-pointer"
               >
                 <ArrowUp className="w-3.5 h-3.5" />
               </button>
@@ -369,18 +336,18 @@ export function Footer() {
           </div>
 
           {/* Fine Print Colophon */}
-          <p className="mt-6 text-[11px] leading-relaxed text-[#888290]">
-            Project Bridge connects industry engineering teams, university faculty mentors,
-            and student builders around scoped real-world problem statements. Sample briefs,
-            difficulty scores, and cohort profiles shown on this site illustrate end-to-end
-            matching workflows; reach out at{' '}
+          <p className="mt-6 text-[11px] leading-relaxed text-muted">
+            Project Bridge is an interactive prototype connecting companies, students, faculty
+            advisors, and industry mentors around scoped problem statements. All briefs,
+            difficulty scores, people, and cohort profiles on this site are synthetic demo
+            data stored locally; reach out at{' '}
             <a
               href={`mailto:${BRAND_CONFIG.contactEmail}`}
-              className="underline decoration-[#CFC8D6] hover:text-[#18151C]"
+              className="underline decoration-[#CFC8D6] hover:text-ink"
             >
               {BRAND_CONFIG.contactEmail}
             </a>{' '}
-            for campus or industry partner inquiries.
+            for questions about the prototype.
           </p>
         </div>
       </div>
@@ -396,13 +363,17 @@ export function Footer() {
 
             {/* Right Newsletter Headline + Pill Subscribe Bar */}
             <div className="lg:col-span-7 space-y-6">
-              <h2 className="font-display text-3xl sm:text-4xl lg:text-[42px] font-bold tracking-tight leading-[1.1] text-white max-w-xl">
-                Get new project briefs and cohort updates in your inbox
+              <h2 className="font-display text-3xl sm:text-4xl font-bold tracking-tight leading-[1.1] text-white max-w-xl">
+                Try the four-party workflow in the demo
               </h2>
 
+              <p className="max-w-lg text-sm leading-relaxed text-white/80">
+                This form is part of the prototype: submitting it does not send or
+                store your email anywhere.
+              </p>
               <form
                 onSubmit={handleSubscribe}
-                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-2xl bg-[#1F1D24] border border-white/10 focus-within:border-[#E96BA8]/60 p-1.5 max-w-lg transition-colors"
+                className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 rounded-2xl bg-[#1F1D24] border border-white/10 focus-within:border-primary p-1.5 max-w-lg transition-colors"
               >
                 <input
                   type="email"
@@ -411,26 +382,26 @@ export function Footer() {
                   onChange={(e) => setEmail(e.target.value)}
                   placeholder="Your email"
                   aria-label="Email address for Project Bridge updates"
-                  className="flex-1 bg-transparent px-4 py-2.5 text-sm text-white placeholder:text-[#8E8898] focus:outline-none"
+                  className="flex-1 bg-transparent px-4 py-2.5 text-sm text-white placeholder:text-[#A79FB0] focus:outline-none"
                 />
                 <button
                   type="submit"
-                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#E8F85B] hover:bg-[#F3FF82] active:scale-[0.98] text-[#18151C] font-semibold text-sm px-6 py-2.5 shrink-0 transition-all cursor-pointer"
+                  className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#E8F85B] hover:bg-[#F3FF82] active:scale-[0.98] text-ink font-semibold text-sm px-6 py-2.5 shrink-0 transition-all cursor-pointer"
                 >
                   {subscribedEmail ? (
                     <>
                       <Check className="w-4 h-4" />
-                      <span>Subscribed</span>
+                      <span>Demo noted</span>
                     </>
                   ) : (
-                    <span>Subscribe</span>
+                    <span>Try demo form</span>
                   )}
                 </button>
               </form>
 
               {subscribedEmail && (
-                <p className="text-xs text-[#E8F85B] font-medium">
-                  Subscribed {subscribedEmail} — monthly brief drops and cohort highlights are on the way.
+                <p role="status" className="text-xs text-[#E8F85B] font-medium">
+                  Demo only: {subscribedEmail} was not stored or sent. Use Demo Login above to explore.
                 </p>
               )}
             </div>

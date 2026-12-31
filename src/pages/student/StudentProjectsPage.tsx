@@ -1,4 +1,4 @@
-import { LayoutGrid, List, Search, SlidersHorizontal } from 'lucide-react';
+import { LayoutGrid, List, Search, SlidersHorizontal, X } from 'lucide-react';
 import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { Badge } from '../../components/common/Badge';
@@ -112,23 +112,24 @@ export function StudentProjectsPage() {
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <Badge tone="lavender">Project Discovery</Badge>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18151C] mt-2">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink mt-2">
               Explore Industry Challenges
             </h1>
-            <p className="text-sm text-[#77717D] mt-1">
-              Showing personal compatibility for <strong className="text-[#18151C]">{activeStudent.name}</strong> and project-level difficulty.
+            <p className="text-sm text-muted mt-1">
+              Demo match estimates for <strong className="text-ink">{activeStudent.name}</strong> from self-reported skills, plus project-level difficulty.
             </p>
           </div>
 
-          <div className="flex items-center gap-1.5 rounded-full bg-white border border-[#EEE9EF] p-1 self-start sm:self-auto">
+          <div className="flex items-center gap-1.5 rounded-full bg-white border border-line p-1 self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setLayout('grid')}
               aria-label="Grid view"
+              aria-pressed={layout === 'grid'}
               className={`rounded-full p-2 transition-colors cursor-pointer ${
                 layout === 'grid'
-                  ? 'bg-[#FCE4EF] text-[#B83B7B]'
-                  : 'text-[#77717D] hover:text-[#18151C]'
+                  ? 'bg-primary-soft text-primary-hover'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <LayoutGrid className="w-4 h-4" />
@@ -137,10 +138,11 @@ export function StudentProjectsPage() {
               type="button"
               onClick={() => setLayout('list')}
               aria-label="List view"
+              aria-pressed={layout === 'list'}
               className={`rounded-full p-2 transition-colors cursor-pointer ${
                 layout === 'list'
-                  ? 'bg-[#FCE4EF] text-[#B83B7B]'
-                  : 'text-[#77717D] hover:text-[#18151C]'
+                  ? 'bg-primary-soft text-primary-hover'
+                  : 'text-muted hover:text-ink'
               }`}
             >
               <List className="w-4 h-4" />
@@ -151,24 +153,28 @@ export function StudentProjectsPage() {
         {/* Search & Filters */}
         <div className="card-surface rounded-2xl p-4 sm:p-5 space-y-4">
           <div className="grid gap-3 md:grid-cols-12">
-            <div className="md:col-span-5 relative">
-              <Search className="w-4 h-4 text-[#77717D] absolute left-3.5 top-1/2 -translate-y-1/2" />
+            <div className="md:col-span-5">
+              <label htmlFor="project-search" className="field-label">Search sample briefs</label>
+              <div className="relative">
+              <Search className="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
+                id="project-search"
                 type="search"
-                aria-label="Search projects"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Search by project, company, or skill..."
-                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] pl-10 pr-4 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                className="field pl-10"
               />
+              </div>
             </div>
 
             <div className="md:col-span-2">
+              <label htmlFor="skill-filter" className="field-label">Skill</label>
               <select
-                aria-label="Filter by skill"
+                id="skill-filter"
                 value={skillFilter}
                 onChange={(e) => setSkillFilter(e.target.value)}
-                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                className="field"
               >
                 <option value="All">All Skills</option>
                 {CANONICAL_SKILLS.map((s) => (
@@ -180,13 +186,14 @@ export function StudentProjectsPage() {
             </div>
 
             <div className="md:col-span-2">
+              <label htmlFor="difficulty-filter" className="field-label">Difficulty</label>
               <select
-                aria-label="Filter by difficulty"
+                id="difficulty-filter"
                 value={difficultyFilter}
                 onChange={(e) =>
                   setDifficultyFilter(e.target.value as 'All' | DifficultyTier)
                 }
-                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                className="field"
               >
                 <option value="All">All Difficulty</option>
                 <option value="Low">Low (0–39)</option>
@@ -195,36 +202,41 @@ export function StudentProjectsPage() {
               </select>
             </div>
 
-            <div className="md:col-span-3 flex items-center gap-2">
-              <SlidersHorizontal className="w-4 h-4 text-[#77717D] shrink-0" />
+            <div className="md:col-span-3">
+              <label htmlFor="sort-projects" className="field-label">
+                <SlidersHorizontal aria-hidden="true" className="mr-1 inline h-3.5 w-3.5" />
+                Sort
+              </label>
               <select
-                aria-label="Sort projects"
+                id="sort-projects"
                 value={sortBy}
                 onChange={(e) =>
                   setSortBy(
                     e.target.value as 'compatibility' | 'difficulty' | 'duration'
                   )
                 }
-                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                className="field"
               >
-                <option value="compatibility">Sort: Highest Compatibility</option>
-                <option value="difficulty">Sort: Lowest Difficulty</option>
-                <option value="duration">Sort: Shortest Duration</option>
+                <option value="compatibility">Highest demo match estimate</option>
+                <option value="difficulty">Lowest difficulty</option>
+                <option value="duration">Shortest duration</option>
               </select>
             </div>
           </div>
 
           {/* Domain Chips */}
-          <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <p id="domain-filter-label" className="field-label">Domain</p>
+          <div role="group" aria-labelledby="domain-filter-label" className="flex items-center gap-2 overflow-x-auto pb-1">
             {DOMAIN_OPTIONS.map((dom) => (
               <button
                 key={dom}
                 type="button"
                 onClick={() => setDomainFilter(dom)}
+                aria-pressed={domainFilter === dom}
                 className={`rounded-full px-3.5 py-1.5 text-xs font-medium whitespace-nowrap transition-colors cursor-pointer ${
                   domainFilter === dom
-                    ? 'bg-[#18151C] text-white'
-                    : 'bg-[#FAF8FA] border border-[#EEE9EF] text-[#5B5561] hover:bg-[#FCE4EF] hover:text-[#B83B7B]'
+                    ? 'bg-ink text-white'
+                    : 'bg-surface-muted border border-line text-body hover:bg-primary-soft hover:text-primary-hover'
                 }`}
               >
                 {dom}
@@ -234,15 +246,41 @@ export function StudentProjectsPage() {
         </div>
 
         {/* Result Count */}
-        <div className="flex items-center justify-between text-xs text-[#77717D]">
-          <span>
-            Showing {enrichedProjects.length} of {state.projects.length} industry projects
+        {(query.trim() || domainFilter !== 'All' || skillFilter !== 'All' || difficultyFilter !== 'All') && (
+          <div className="flex flex-wrap items-center gap-2" aria-label="Active filters">
+            <span className="text-xs font-semibold text-body">Active filters:</span>
+            {query.trim() && (
+              <button type="button" onClick={() => setQuery('')} className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary-hover hover:bg-primary-blush">
+                Search: {query.trim()} <X aria-hidden="true" className="h-3 w-3" /><span className="sr-only">Remove search filter</span>
+              </button>
+            )}
+            {domainFilter !== 'All' && (
+              <button type="button" onClick={() => setDomainFilter('All')} className="inline-flex items-center gap-1 rounded-full bg-lavender-soft px-3 py-1 text-xs font-semibold text-lavender-ink hover:underline">
+                {domainFilter} <X aria-hidden="true" className="h-3 w-3" /><span className="sr-only">Remove domain filter</span>
+              </button>
+            )}
+            {skillFilter !== 'All' && (
+              <button type="button" onClick={() => setSkillFilter('All')} className="inline-flex items-center gap-1 rounded-full bg-primary-soft px-3 py-1 text-xs font-semibold text-primary-hover hover:bg-primary-blush">
+                Skill: {skillFilter} <X aria-hidden="true" className="h-3 w-3" /><span className="sr-only">Remove skill filter</span>
+              </button>
+            )}
+            {difficultyFilter !== 'All' && (
+              <button type="button" onClick={() => setDifficultyFilter('All')} className="inline-flex items-center gap-1 rounded-full bg-lavender-soft px-3 py-1 text-xs font-semibold text-lavender-ink hover:underline">
+                Difficulty: {difficultyFilter} <X aria-hidden="true" className="h-3 w-3" /><span className="sr-only">Remove difficulty filter</span>
+              </button>
+            )}
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+          <span role="status" aria-live="polite">
+            Showing {enrichedProjects.length} of {state.projects.length} sample industry projects
           </span>
           {(query || domainFilter !== 'All' || skillFilter !== 'All' || difficultyFilter !== 'All') && (
             <button
               type="button"
               onClick={resetFilters}
-              className="font-medium text-[#D94F96] hover:underline cursor-pointer"
+              className="font-medium text-primary hover:underline cursor-pointer"
             >
               Clear all filters
             </button>
@@ -251,17 +289,17 @@ export function StudentProjectsPage() {
 
         {/* Results */}
         {enrichedProjects.length === 0 ? (
-          <div className="card-surface rounded-2xl p-12 text-center space-y-3">
-            <p className="font-display text-lg font-semibold text-[#18151C]">
+          <div className="empty-state space-y-3">
+            <p className="font-display text-lg font-semibold text-ink">
               No matching projects found
             </p>
-            <p className="text-sm text-[#77717D]">
+            <p className="text-sm text-muted">
               Try clearing one of your skill or domain filters to broaden your matches.
             </p>
             <button
               type="button"
               onClick={resetFilters}
-              className="rounded-full bg-[#E96BA8] text-white px-5 py-2 text-xs font-medium cursor-pointer"
+              className="rounded-full bg-primary text-white px-5 py-2 text-xs font-medium cursor-pointer"
             >
               Reset Filters
             </button>
@@ -278,7 +316,7 @@ export function StudentProjectsPage() {
                 project={project}
                 company={company}
                 compatibilityScore={compat.compatibilityScore}
-                compatibilityLabel="Match"
+                compatibilityLabel="match"
                 difficulty={difficulty}
                 applicationStatus={appByProjectId.get(project.id)?.status}
                 to={`/student/projects/${project.id}`}

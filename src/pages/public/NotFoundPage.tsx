@@ -10,23 +10,23 @@ export function NotFoundPage() {
       <main className="flex-1 flex items-center justify-center px-4 py-16">
         <div className="card-surface rounded-2xl p-8 sm:p-10 max-w-md w-full text-center space-y-4 bg-white">
           <Badge tone="pink">404 · Page Not Found</Badge>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18151C]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink">
             We couldn't find that route.
           </h1>
-          <p className="text-sm text-[#77717D]">
-            The page may have moved or the URL doesn't match a workspace route.
+          <p className="text-sm text-muted">
+            The page may have moved or the URL doesn't match a demo workspace route.
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             <Link
               to="/"
-              className="inline-flex items-center gap-1.5 rounded-full bg-[#E96BA8] text-white px-5 py-2.5 text-xs font-medium pill-shadow"
+              className="btn-primary px-5 py-2.5 text-xs"
             >
               <ArrowLeft className="w-3.5 h-3.5" />
               Back to Home
             </Link>
             <Link
               to="/login"
-              className="rounded-full border border-[#EEE9EF] bg-[#FAF8FA] text-[#18151C] px-5 py-2.5 text-xs font-medium"
+              className="btn-secondary px-5 py-2.5 text-xs"
             >
               Choose Demo Role
             </Link>

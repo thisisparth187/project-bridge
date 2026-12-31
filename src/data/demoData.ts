@@ -3,6 +3,7 @@ import type {
   Application,
   Company,
   Faculty,
+  IndustryInvitation,
   IndustryMentor,
   MentorshipRequest,
   Milestone,
@@ -746,6 +747,7 @@ export const INITIAL_MENTORSHIP_REQUESTS: MentorshipRequest[] = [
     status: 'Accepted',
     requestedAt: '2026-12-06',
     note: 'Guiding dataset split hygiene and lightweight vision architecture benchmarks.',
+    direction: 'request',
   },
   {
     id: 'mr-2',
@@ -754,6 +756,7 @@ export const INITIAL_MENTORSHIP_REQUESTS: MentorshipRequest[] = [
     status: 'Pending',
     requestedAt: '2026-12-16',
     note: 'NexaGrid requested an academic co-mentor for feature engineering review.',
+    direction: 'request',
   },
   {
     id: 'mr-3',
@@ -762,6 +765,7 @@ export const INITIAL_MENTORSHIP_REQUESTS: MentorshipRequest[] = [
     status: 'Pending',
     requestedAt: '2026-12-17',
     note: 'PrecisionCraft invited computer vision faculty guidance on lighting invariance.',
+    direction: 'request',
   },
   {
     id: 'mr-4',
@@ -770,6 +774,37 @@ export const INITIAL_MENTORSHIP_REQUESTS: MentorshipRequest[] = [
     status: 'Accepted',
     requestedAt: '2026-12-09',
     note: 'Reviewing cohort SQL schemas and dashboard accessibility standards.',
+    direction: 'request',
+  },
+];
+
+export const INITIAL_INDUSTRY_INVITATIONS: IndustryInvitation[] = [
+  {
+    id: 'inv-1',
+    projectId: 'proj-plant-disease',
+    industryMentorId: 'im-1',
+    status: 'Accepted',
+    requestedAt: '2026-12-07',
+    note: 'AgroPulse invited its principal ML architect to review field-image model benchmarks with the cohort.',
+    direction: 'invitation',
+  },
+  {
+    id: 'inv-2',
+    projectId: 'proj-quality-inspection',
+    industryMentorId: 'im-1',
+    status: 'Pending',
+    requestedAt: '2026-12-16',
+    note: 'PrecisionCraft invited an external vision specialist to advise on inline inspection lighting invariance.',
+    direction: 'invitation',
+  },
+  {
+    id: 'inv-3',
+    projectId: 'proj-energy-forecasting',
+    industryMentorId: 'im-2',
+    status: 'Accepted',
+    requestedAt: '2026-12-10',
+    note: 'NexaGrid invited its lead grid analytics engineer to mentor feeder-load forecasting reviews.',
+    direction: 'invitation',
   },
 ];
 

@@ -5,6 +5,7 @@ import {
   Compass,
   FolderKanban,
   GraduationCap,
+  Inbox,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -20,12 +21,23 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useDemo } from '../../context/DemoContext';
 import type { DemoRole } from '../../types/domain';
 import { BrandLogo } from '../common/BrandLogo';
+import { initialsOf, useIndustryDemo } from '../../pages/industry/industryDemo';
 
 interface NavItem {
   label: string;
   to: string;
   icon: React.ComponentType<{ className?: string }>;
+  badge?: number;
 }
+
+const ALL_ROLES: DemoRole[] = ['student', 'company', 'faculty', 'industry'];
+
+const ROLE_LABELS: Record<DemoRole, string> = {
+  student: 'Student',
+  company: 'Company',
+  faculty: 'Faculty',
+  industry: 'Industry',
+};
 
 const STUDENT_NAV: NavItem[] = [
   { label: 'Overview', to: '/student/dashboard', icon: LayoutDashboard },
@@ -41,6 +53,13 @@ const COMPANY_NAV: NavItem[] = [
   { label: 'Post a Project', to: '/company/projects/new', icon: PlusCircle },
   { label: 'Applicants', to: '/company/applicants', icon: Users },
   { label: 'Company Profile', to: '/company/profile', icon: Briefcase },
+];
+
+const INDUSTRY_NAV: NavItem[] = [
+  { label: 'Overview', to: '/industry/dashboard', icon: LayoutDashboard },
+  { label: 'Assigned Projects', to: '/industry/projects', icon: FolderKanban },
+  { label: 'Invitations', to: '/industry/invitations', icon: Inbox },
+  { label: 'Expertise & Availability', to: '/industry/profile', icon: Award },
 ];
 
 const FACULTY_NAV: NavItem[] = [
@@ -66,37 +85,52 @@ export function WorkspaceLayout({
     setRole,
     resetDemoData,
   } = useDemo();
+  const { mentor: industryMentor, mentorCompanyName, pendingInvitations } =
+    useIndustryDemo();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [notificationsOpen, setNotificationsOpen] = useState(false);
 
-  const navItems =
+  const navItems: NavItem[] =
     role === 'student'
       ? STUDENT_NAV
       : role === 'company'
         ? COMPANY_NAV
-        : FACULTY_NAV;
+        : role === 'industry'
+          ? INDUSTRY_NAV.map((item) =>
+              item.to === '/industry/invitations' && pendingInvitations.length > 0
+                ? { ...item, badge: pendingInvitations.length }
+                : item
+            )
+          : FACULTY_NAV;
 
   const currentPersonaName =
     role === 'student'
       ? activeStudent.name
       : role === 'company'
         ? activeCompany.name
-        : activeFaculty.name;
+        : role === 'industry'
+          ? (industryMentor?.name ?? 'Industry Mentor')
+          : activeFaculty.name;
 
   const currentPersonaSub =
     role === 'student'
       ? `${activeStudent.year} · ${activeStudent.institution}`
       : role === 'company'
         ? activeCompany.industry
-        : activeFaculty.department;
+        : role === 'industry'
+          ? [industryMentor?.title, mentorCompanyName].filter(Boolean).join(' · ') ||
+            'Industry Mentor'
+          : activeFaculty.department;
 
   const currentInitials =
     role === 'student'
       ? activeStudent.avatarInitials
       : role === 'company'
         ? activeCompany.logoInitials
-        : activeFaculty.name
+        : role === 'industry'
+          ? initialsOf(industryMentor?.name ?? 'Industry Mentor')
+          : activeFaculty.name
             .split(' ')
             .slice(0, 2)
             .map((p) => p[0])
@@ -108,6 +142,7 @@ export function WorkspaceLayout({
     if (nextRole === 'student') navigate('/student/dashboard');
     if (nextRole === 'company') navigate('/company/dashboard');
     if (nextRole === 'faculty') navigate('/faculty/dashboard');
+    if (nextRole === 'industry') navigate('/industry/dashboard');
   };
 
   const handleExitDemo = () => {
@@ -128,8 +163,11 @@ export function WorkspaceLayout({
             <span className="text-[11px] font-semibold uppercase tracking-wider text-[#B83B7B]">
               Demo Mode
             </span>
-            <span className="text-[11px] text-[#77717D] capitalize">{role}</span>
+            <span className="text-[11px] text-[#5B5561]">{ROLE_LABELS[role]}</span>
           </div>
+          <p className="px-1 pt-1.5 text-[11px] leading-snug text-[#5B5561]">
+            Synthetic data, saved in this browser only.
+          </p>
         </div>
 
         <nav className="flex-1 px-3 py-2 space-y-1 overflow-y-auto" aria-label="Workspace navigation">
@@ -141,7 +179,7 @@ export function WorkspaceLayout({
                 to={item.to}
                 end={item.to.endsWith('dashboard') || item.to.endsWith('projects')}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
+                  `flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium transition-colors ${
                     isActive
                       ? 'bg-[#FCE4EF] text-[#B83B7B]'
                       : 'text-[#5B5561] hover:bg-[#FAF8FA] hover:text-[#18151C]'
@@ -149,7 +187,15 @@ export function WorkspaceLayout({
                 }
               >
                 <Icon className="w-4 h-4 shrink-0" />
-                <span>{item.label}</span>
+                <span className="flex-1">{item.label}</span>
+                {item.badge !== undefined && (
+                  <span
+                    className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#B83B7B] px-1.5 py-0.5 text-[11px] font-semibold text-white"
+                    aria-label={`${item.badge} pending`}
+                  >
+                    {item.badge}
+                  </span>
+                )}
               </NavLink>
             );
           })}
@@ -160,19 +206,24 @@ export function WorkspaceLayout({
           <p className="px-2 text-[11px] font-medium uppercase tracking-wider text-[#77717D]">
             Switch Demo Role
           </p>
-          <div className="grid grid-cols-3 gap-1 rounded-xl bg-[#FAF8FA] p-1 border border-[#EEE9EF]">
-            {(['student', 'company', 'faculty'] as DemoRole[]).map((r) => (
+          <div
+            className="grid grid-cols-2 gap-1 rounded-xl bg-[#FAF8FA] p-1 border border-[#EEE9EF]"
+            role="group"
+            aria-label="Switch demo role"
+          >
+            {ALL_ROLES.map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => handleRoleSwitch(r)}
-                className={`rounded-lg py-1.5 text-xs font-medium capitalize transition-colors cursor-pointer ${
+                aria-pressed={role === r}
+                className={`min-h-10 rounded-lg px-2 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
                   role === r
-                    ? 'bg-white text-[#D94F96] shadow-xs border border-[#EEE9EF]'
-                    : 'text-[#77717D] hover:text-[#18151C]'
+                    ? 'bg-white text-[#B83B7B] shadow-xs border border-[#EEE9EF]'
+                    : 'text-[#5B5561] hover:text-[#18151C]'
                 }`}
               >
-                {r}
+                {ROLE_LABELS[r]}
               </button>
             ))}
           </div>
@@ -181,7 +232,7 @@ export function WorkspaceLayout({
             <button
               type="button"
               onClick={resetDemoData}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-[#77717D] hover:bg-[#FAF8FA] hover:text-[#18151C] transition-colors cursor-pointer"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-[#5B5561] hover:bg-[#FAF8FA] hover:text-[#18151C] transition-colors cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" />
               Reset Data
@@ -189,7 +240,7 @@ export function WorkspaceLayout({
             <button
               type="button"
               onClick={handleExitDemo}
-              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-[#77717D] hover:bg-[#FAF8FA] hover:text-[#18151C] transition-colors cursor-pointer"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-xs text-[#5B5561] hover:bg-[#FAF8FA] hover:text-[#18151C] transition-colors cursor-pointer"
             >
               <LogOut className="w-3.5 h-3.5" />
               Public Site
@@ -207,7 +258,7 @@ export function WorkspaceLayout({
               type="button"
               onClick={() => setMobileMenuOpen(true)}
               aria-label="Open workspace menu"
-              className="lg:hidden rounded-xl p-2 text-[#18151C] hover:bg-[#FAF8FA]"
+              className="lg:hidden flex h-11 w-11 items-center justify-center rounded-xl text-[#18151C] hover:bg-[#FAF8FA]"
             >
               <Menu className="w-5 h-5" />
             </button>
@@ -215,25 +266,30 @@ export function WorkspaceLayout({
               <BrandLogo to="/" compact />
             </div>
             <span className="hidden sm:inline-flex items-center rounded-md border border-[#E4DCF9] bg-[#F5F2FC] px-2.5 py-1 text-[11px] font-medium text-[#5A45A2]">
-              Demo Mode · {role === 'student' ? 'Student' : role === 'company' ? 'Company' : 'Faculty'} Workspace
+              Demo Mode · {ROLE_LABELS[role]} Workspace · local data
             </span>
           </div>
 
           <div className="flex items-center gap-2 sm:gap-3">
             {/* Compact Role Switcher on Tablet/Mobile */}
-            <div className="hidden sm:flex lg:hidden items-center gap-1 rounded-full bg-[#FAF8FA] border border-[#EEE9EF] p-0.5">
-              {(['student', 'company', 'faculty'] as DemoRole[]).map((r) => (
+            <div
+              className="hidden md:flex lg:hidden items-center gap-1 rounded-full bg-[#FAF8FA] border border-[#EEE9EF] p-0.5"
+              role="group"
+              aria-label="Switch demo role"
+            >
+              {ALL_ROLES.map((r) => (
                 <button
                   key={r}
                   type="button"
                   onClick={() => handleRoleSwitch(r)}
-                  className={`rounded-full px-2.5 py-1 text-xs font-medium capitalize ${
+                  aria-pressed={role === r}
+                  className={`min-h-10 rounded-full px-2.5 py-1 text-xs font-medium ${
                     role === r
-                      ? 'bg-[#FCE4EF] text-[#B83B7B]'
-                      : 'text-[#77717D]'
+                      ? 'bg-[#FCE4EF] text-[#9C2F66]'
+                      : 'text-[#5B5561]'
                   }`}
                 >
-                  {r}
+                  {ROLE_LABELS[r]}
                 </button>
               ))}
             </div>
@@ -245,10 +301,10 @@ export function WorkspaceLayout({
                 onClick={() => setNotificationsOpen((v) => !v)}
                 aria-label="Notifications"
                 aria-expanded={notificationsOpen}
-                className="relative rounded-full p-2 text-[#5B5561] hover:bg-[#FAF8FA] border border-transparent hover:border-[#EEE9EF] transition-colors cursor-pointer"
+                className="relative flex h-10 w-10 items-center justify-center rounded-full text-[#5B5561] hover:bg-[#FAF8FA] border border-transparent hover:border-[#EEE9EF] transition-colors cursor-pointer"
               >
                 <Bell className="w-4 h-4" />
-                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-[#E96BA8]" />
+                <span className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-primary" />
               </button>
 
               {notificationsOpen && (
@@ -260,7 +316,7 @@ export function WorkspaceLayout({
                     <button
                       type="button"
                       onClick={() => setNotificationsOpen(false)}
-                      className="text-xs text-[#77717D] hover:text-[#18151C]"
+                      className="min-h-10 px-2 text-xs text-[#5B5561] hover:text-[#18151C]"
                     >
                       Close
                     </button>
@@ -273,7 +329,7 @@ export function WorkspaceLayout({
                       >
                         <p className="text-[#18151C]">
                           <span className="font-semibold">{item.actor}</span> {item.action}{' '}
-                          <span className="font-medium text-[#D94F96]">{item.target}</span>
+                          <span className="font-medium text-primary">{item.target}</span>
                         </p>
                         <p className="text-[11px] text-[#77717D] mt-1">{item.timestamp}</p>
                       </div>
@@ -286,7 +342,8 @@ export function WorkspaceLayout({
             {/* Active Persona Pill */}
             <Link
               to={`/${role}/profile`}
-              className="flex items-center gap-2.5 rounded-full border border-[#EEE9EF] bg-white hover:bg-[#FAF8FA] pl-1.5 pr-3 py-1 transition-colors"
+              aria-label={`${currentPersonaName} profile`}
+              className="flex min-h-11 items-center gap-2.5 rounded-full border border-[#EEE9EF] bg-white hover:bg-[#FAF8FA] pl-1.5 pr-3 py-1 transition-colors"
             >
               <span className="flex h-7 w-7 items-center justify-center rounded-full bg-gradient-to-br from-[#FCE4EF] to-[#EEE8FB] text-xs font-semibold text-[#18151C]">
                 {currentInitials}
@@ -323,7 +380,7 @@ export function WorkspaceLayout({
                 type="button"
                 onClick={() => setMobileMenuOpen(false)}
                 aria-label="Close navigation menu"
-                className="rounded-lg p-1.5 text-[#77717D]"
+                className="flex h-10 w-10 items-center justify-center rounded-lg text-[#5B5561]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -338,15 +395,23 @@ export function WorkspaceLayout({
                     to={item.to}
                     onClick={() => setMobileMenuOpen(false)}
                     className={({ isActive }) =>
-                      `flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium ${
+                      `flex min-h-11 items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-medium ${
                         isActive
                           ? 'bg-[#FCE4EF] text-[#B83B7B]'
                           : 'text-[#5B5561] hover:bg-[#FAF8FA]'
                       }`
                     }
                   >
-                    <Icon className="w-4 h-4" />
-                    {item.label}
+                    <Icon className="w-4 h-4 shrink-0" />
+                    <span className="flex-1">{item.label}</span>
+                    {item.badge !== undefined && (
+                      <span
+                        className="inline-flex min-w-5 items-center justify-center rounded-full bg-[#B83B7B] px-1.5 py-0.5 text-[11px] font-semibold text-white"
+                        aria-label={`${item.badge} pending`}
+                      >
+                        {item.badge}
+                      </span>
+                    )}
                   </NavLink>
                 );
               })}
@@ -354,22 +419,30 @@ export function WorkspaceLayout({
 
             <div className="pt-4 border-t border-[#EEE9EF] space-y-3">
               <p className="text-xs font-medium text-[#77717D]">Switch Demo Role</p>
-              <div className="grid grid-cols-3 gap-1.5">
-                {(['student', 'company', 'faculty'] as DemoRole[]).map((r) => (
+              <div
+                className="grid grid-cols-2 gap-1.5"
+                role="group"
+                aria-label="Switch demo role"
+              >
+                {ALL_ROLES.map((r) => (
                   <button
                     key={r}
                     type="button"
                     onClick={() => handleRoleSwitch(r)}
-                    className={`rounded-xl py-2 text-xs font-medium capitalize border ${
+                    aria-pressed={role === r}
+                    className={`min-h-11 rounded-xl px-2 py-2 text-xs font-medium border ${
                       role === r
-                        ? 'bg-[#FCE4EF] border-[#F7D6E6] text-[#B83B7B]'
-                        : 'bg-[#FAF8FA] border-[#EEE9EF] text-[#77717D]'
+                        ? 'bg-[#FCE4EF] border-[#F7D6E6] text-[#9C2F66]'
+                        : 'bg-[#FAF8FA] border-[#EEE9EF] text-[#5B5561]'
                     }`}
                   >
-                    {r}
+                    {ROLE_LABELS[r]}
                   </button>
                 ))}
               </div>
+              <p className="text-[11px] text-[#5B5561]">
+                Demo Mode · synthetic data saved in this browser only.
+              </p>
               <div className="flex items-center justify-between">
                 <button
                   type="button"
@@ -377,7 +450,7 @@ export function WorkspaceLayout({
                     resetDemoData();
                     setMobileMenuOpen(false);
                   }}
-                  className="text-xs text-[#77717D] flex items-center gap-1"
+                  className="min-h-10 text-xs text-[#5B5561] flex items-center gap-1"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
                   Reset Demo Data
@@ -385,7 +458,7 @@ export function WorkspaceLayout({
                 <button
                   type="button"
                   onClick={handleExitDemo}
-                  className="text-xs text-[#77717D] flex items-center gap-1"
+                  className="min-h-10 text-xs text-[#5B5561] flex items-center gap-1"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                   Exit

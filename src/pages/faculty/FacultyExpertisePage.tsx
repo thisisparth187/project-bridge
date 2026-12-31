@@ -14,18 +14,21 @@ export function FacultyExpertisePage() {
   const [availability, setAvailability] = useState<Faculty['availability']>(
     activeFaculty.availability
   );
-  const [experienceYears, setExperienceYears] = useState(
+  const [, setExperienceYears] = useState(
     activeFaculty.experienceYears
   );
   const [interestsText, setInterestsText] = useState(() =>
     activeFaculty.researchInterests.join(', ')
   );
   const [newSkill, setNewSkill] = useState('');
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [experienceText, setExperienceText] = useState(String(activeFaculty.experienceYears));
 
   useEffect(() => {
     setExpertise(activeFaculty.expertise);
     setAvailability(activeFaculty.availability);
     setExperienceYears(activeFaculty.experienceYears);
+    setExperienceText(String(activeFaculty.experienceYears));
     setInterestsText(activeFaculty.researchInterests.join(', '));
   }, [activeFaculty]);
 
@@ -38,10 +41,21 @@ export function FacultyExpertisePage() {
 
   const handleSave = (e: React.FormEvent) => {
     e.preventDefault();
+    const parsedYears = Number(experienceText);
+    const next: Record<string, string> = {};
+    if (!Number.isInteger(parsedYears) || parsedYears < 1 || parsedYears > 45) {
+      next.experience = 'Enter whole years of experience between 1 and 45.';
+    }
+    if (expertise.length === 0) {
+      next.expertise = 'Add at least one expertise area so demo matches can be calculated.';
+    }
+    setErrors(next);
+    if (Object.keys(next).length > 0) return;
+    setExperienceYears(parsedYears);
     updateFacultyProfile(activeFaculty.id, {
       expertise,
       availability,
-      experienceYears,
+      experienceYears: parsedYears,
       researchInterests: interestsText
         .split(',')
         .map((s) => s.trim())
@@ -51,20 +65,20 @@ export function FacultyExpertisePage() {
 
   return (
     <WorkspaceLayout role="faculty">
-      <form onSubmit={handleSave} className="space-y-6 max-w-4xl">
+      <form onSubmit={handleSave} noValidate className="space-y-6 max-w-4xl">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
             <Badge tone="lavender">Academic Specialization</Badge>
-            <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18151C] mt-2">
+            <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink mt-2">
               My Expertise & Capacity
             </h1>
-            <p className="text-sm text-[#77717D] mt-1">
-              Keep your domain skills and availability up to date to receive relevant project matches.
+            <p className="text-sm text-muted mt-1">
+              Listed expertise drives demo match estimates (not verified credentials). Changes save locally in this browser.
             </p>
           </div>
           <button
             type="submit"
-            className="inline-flex items-center gap-2 rounded-full bg-[#E96BA8] hover:bg-[#D94F96] text-white px-5 py-2.5 text-sm font-medium pill-shadow self-start sm:self-auto cursor-pointer"
+            className="inline-flex items-center gap-2 rounded-full bg-primary hover:bg-primary-hover text-white px-5 py-2.5 text-sm font-medium pill-shadow self-start sm:self-auto cursor-pointer"
           >
             <Save className="w-4 h-4" />
             Save Expertise
@@ -72,13 +86,13 @@ export function FacultyExpertisePage() {
         </div>
 
         <div className="grid gap-6 lg:grid-cols-12">
-          <div className="lg:col-span-5 card-surface rounded-2xl p-6 space-y-4">
-            <h2 className="font-display text-lg font-semibold text-[#18151C]">
+          <div className="lg:col-span-5 card-surface rounded-2xl p-5 sm:p-6 space-y-4">
+            <h2 className="font-display text-lg font-semibold text-ink">
               Mentorship Preferences
             </h2>
 
             <div>
-              <label htmlFor="fac-avail" className="block text-xs font-medium text-[#4C4752] mb-1">
+              <label htmlFor="fac-avail" className="block text-xs font-medium text-body mb-1">
                 Current Availability
               </label>
               <select
@@ -87,7 +101,7 @@ export function FacultyExpertisePage() {
                 onChange={(e) =>
                   setAvailability(e.target.value as Faculty['availability'])
                 }
-                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2.5 text-sm text-[#18151C]"
+                className="w-full rounded-xl border border-line bg-surface-muted px-3 py-2.5 text-sm text-ink"
               >
                 <option value="Available (2 teams)">Available (2 teams)</option>
                 <option value="Limited (1 slot)">Limited (1 slot)</option>
@@ -96,7 +110,7 @@ export function FacultyExpertisePage() {
             </div>
 
             <div>
-              <label htmlFor="fac-exp" className="block text-xs font-medium text-[#4C4752] mb-1">
+              <label htmlFor="fac-exp" className="block text-xs font-medium text-body mb-1">
                 Years of Teaching / Research Experience
               </label>
               <input
@@ -104,19 +118,21 @@ export function FacultyExpertisePage() {
                 type="number"
                 min={1}
                 max={45}
-                value={experienceYears}
-                onChange={(e) => {
-                  const parsed = parseInt(e.target.value, 10);
-                  if (Number.isFinite(parsed)) {
-                    setExperienceYears(Math.max(1, Math.min(45, parsed)));
-                  }
-                }}
-                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
+                value={experienceText}
+                aria-invalid={Boolean(errors.experience)}
+                aria-describedby={errors.experience ? 'fac-exp-error' : 'fac-exp-hint'}
+                onChange={(e) => setExperienceText(e.target.value)}
+                className="w-full rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 text-sm text-ink"
               />
+              {errors.experience ? (
+                <p id="fac-exp-error" role="alert" className="field-error">{errors.experience}</p>
+              ) : (
+                <p id="fac-exp-hint" className="mt-1 text-xs text-muted">Whole number, 1–45.</p>
+              )}
             </div>
 
             <div>
-              <label htmlFor="fac-int" className="block text-xs font-medium text-[#4C4752] mb-1">
+              <label htmlFor="fac-int" className="block text-xs font-medium text-body mb-1">
                 Research Interests (comma separated)
               </label>
               <textarea
@@ -124,22 +140,24 @@ export function FacultyExpertisePage() {
                 rows={3}
                 value={interestsText}
                 onChange={(e) => setInterestsText(e.target.value)}
-                className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
+                className="w-full rounded-xl border border-line bg-surface-muted px-3.5 py-2.5 text-sm text-ink"
               />
             </div>
           </div>
 
-          <div className="lg:col-span-7 card-surface rounded-2xl p-6 space-y-4">
-            <h2 className="font-display text-lg font-semibold text-[#18151C]">
-              Domain Expertise Levels
+          <div className="lg:col-span-7 card-surface rounded-2xl p-5 sm:p-6 space-y-4">
+            <h2 className="font-display text-lg font-semibold text-ink">
+              Listed Expertise Levels (self-reported)
             </h2>
 
-            <div className="flex gap-2">
+            {errors.expertise && <p role="alert" className="field-error">{errors.expertise}</p>}
+            <div className="flex flex-col gap-2 min-[420px]:flex-row">
+              <label htmlFor="add-expertise" className="sr-only">Add expertise skill</label>
               <select
-                aria-label="Add expertise skill"
+                id="add-expertise"
                 value={newSkill}
                 onChange={(e) => setNewSkill(e.target.value)}
-                className="flex-1 rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2 text-xs text-[#18151C]"
+                className="flex-1 rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs text-ink"
               >
                 <option value="">Add skill area...</option>
                 {CANONICAL_SKILLS.filter(
@@ -154,25 +172,28 @@ export function FacultyExpertisePage() {
                 type="button"
                 onClick={handleAdd}
                 disabled={!newSkill}
-                className="inline-flex items-center gap-1 rounded-xl bg-[#18151C] text-white px-4 py-2 text-xs font-medium disabled:opacity-40 cursor-pointer"
+                className="inline-flex items-center gap-1 rounded-xl bg-ink text-white px-4 py-2 text-xs font-medium disabled:opacity-40 cursor-pointer"
               >
                 <Plus className="w-3.5 h-3.5" />
                 Add
               </button>
             </div>
 
+            {expertise.length === 0 && (
+              <p className="text-sm text-muted">No expertise areas yet — add one above.</p>
+            )}
             <div className="space-y-3">
               {expertise.map((item) => (
                 <div
                   key={item.skillName}
-                  className="rounded-xl border border-[#EEE9EF] bg-white p-3.5 space-y-2"
+                  className="rounded-xl border border-line bg-white p-3.5 space-y-2"
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-sm font-medium text-[#18151C]">
+                    <span className="text-sm font-medium text-ink">
                       {item.skillName}
                     </span>
                     <div className="flex items-center gap-3">
-                      <span className="text-xs font-semibold text-[#7E67C8]">
+                      <span className="text-xs font-semibold text-lavender-ink">
                         {item.proficiency}/100
                       </span>
                       <button
@@ -183,14 +204,14 @@ export function FacultyExpertisePage() {
                           )
                         }
                         aria-label={`Remove ${item.skillName}`}
-                        className="text-[#77717D] hover:text-[#B91C1C]"
+                        className="text-muted hover:text-danger"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   </div>
                   <div className="flex items-center gap-3">
-                    <ProgressBar value={item.proficiency} tone="lavender" heightClass="h-1.5" />
+                    <ProgressBar value={item.proficiency} label={`${item.skillName} listed expertise`} tone="lavender" heightClass="h-1.5" />
                     <input
                       type="range"
                       min={40}
@@ -208,7 +229,7 @@ export function FacultyExpertisePage() {
                           )
                         );
                       }}
-                      className="w-28 accent-[#7E67C8]"
+                      className="w-28 accent-lavender-ink"
                     />
                   </div>
                 </div>

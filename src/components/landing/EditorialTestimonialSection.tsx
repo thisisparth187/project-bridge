@@ -17,7 +17,7 @@ const TESTIMONIALS: TestimonialItem[] = [
     quote:
       'Skill-gap transparency saved weeks of screening. We saw immediately which students brought strong Python and SQL foundations and where complementary vision teammates were needed.',
     name: 'Meenakshi Iyer',
-    role: 'Engineering Lead · Fictional Partner Company',
+    role: 'Engineering Lead · Fictional demo company',
     initials: 'MI',
     perspective: 'Company',
     accentBg: '#FCE4EF',
@@ -26,7 +26,7 @@ const TESTIMONIALS: TestimonialItem[] = [
   {
     org: 'Pune Institute of Engineering',
     quote:
-      'Instead of building another isolated academic project, our team worked against a real field-imaging brief with clear metrics, weekly feedback, and defined milestone ownership.',
+      'Instead of building another isolated academic project, our team worked against a sample field-imaging brief with clear metrics, weekly feedback, and defined milestone ownership.',
     name: 'Aarav Menon',
     role: 'Final-Year B.Tech Student · Illustrative Demo Story',
     initials: 'AM',
@@ -54,42 +54,43 @@ export function EditorialTestimonialSection() {
   return (
     <section
       id="testimonials"
-      className="py-24 sm:py-32 bg-[#FAF8FA] border-y border-[#EEE9EF]"
+      className="py-16 sm:py-20 bg-surface-muted border-y border-line"
     >
-      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center space-y-10">
+      <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8 text-center space-y-7">
+        <p className="eyebrow">Illustrative demo stories · fictional people and organisations</p>
         {/* Small centered brand/org mark */}
-        <div className="inline-flex items-center gap-2.5 text-[#D94F96]">
+        <div className="inline-flex items-center gap-2.5 text-primary">
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true">
-            <circle cx="9" cy="12" r="4.5" stroke="#D94F96" strokeWidth="2.1" />
-            <circle cx="15" cy="12" r="4.5" stroke="#7E67C8" strokeWidth="2.1" />
+            <circle cx="9" cy="12" r="4.5" stroke="#B83B7B" strokeWidth="2.1" />
+            <circle cx="15" cy="12" r="4.5" stroke="#5A45A2" strokeWidth="2.1" />
           </svg>
-          <span className="font-display text-base font-semibold tracking-tight text-[#18151C]">
+          <span className="font-display text-base font-semibold tracking-tight text-ink">
             {current.org}
           </span>
         </div>
 
         {/* Centered large editorial serif quote */}
-        <blockquote className="font-serif-editorial text-3xl sm:text-4xl lg:text-[46px] text-[#18151C] leading-[1.2] max-w-3xl mx-auto">
+        <blockquote className="font-serif-editorial text-2xl sm:text-3xl lg:text-4xl text-ink leading-[1.2] max-w-3xl mx-auto">
           “{current.quote}”
         </blockquote>
 
         {/* Centered author avatar + name + role */}
         <div className="inline-flex items-center gap-3.5 text-left pt-1">
           <span
-            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold border border-[#EEE9EF]"
+            className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full text-sm font-semibold border border-line"
             style={{ backgroundColor: current.accentBg, color: current.accentText }}
           >
             {current.initials}
           </span>
           <div>
-            <p className="text-sm font-semibold text-[#18151C]">{current.name}</p>
-            <p className="text-xs text-[#6E6875] mt-0.5">{current.role}</p>
+            <p className="text-sm font-semibold text-ink">{current.name}</p>
+            <p className="text-xs text-subtle mt-0.5">{current.role}</p>
           </div>
         </div>
 
         {/* Subtle underline perspective switcher (Student / Company / Faculty) */}
         <div className="pt-4 flex flex-col items-center gap-3">
-          <div className="inline-flex items-center gap-6 border-b border-[#E8E1EA]">
+          <div className="inline-flex items-center gap-6 border-b border-line">
             {TESTIMONIALS.map((item, idx) => {
               const active = idx === activeIndex;
               return (
@@ -97,10 +98,11 @@ export function EditorialTestimonialSection() {
                   key={item.perspective}
                   type="button"
                   onClick={() => setActiveIndex(idx)}
+                  aria-pressed={active}
                   className={`pb-2.5 text-xs font-semibold uppercase tracking-[0.12em] border-b-2 -mb-px transition-colors cursor-pointer ${
                     active
-                      ? 'border-[#D94F96] text-[#18151C]'
-                      : 'border-transparent text-[#8A8391] hover:text-[#18151C]'
+                      ? 'border-primary text-ink'
+                      : 'border-transparent text-muted hover:text-ink'
                   }`}
                 >
                   {item.perspective}
@@ -108,7 +110,7 @@ export function EditorialTestimonialSection() {
               );
             })}
           </div>
-          <p className="text-[11px] text-[#8A8391]">
+          <p className="text-[11px] text-muted">
             Illustrative prototype perspectives from fictional institutions and companies.
           </p>
         </div>

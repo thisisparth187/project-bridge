@@ -32,7 +32,7 @@ const PERSPECTIVE_STOPS: PerspectiveStop[] = [
     prefix: 'FOR',
     subject: 'STUDENTS',
     description:
-      'Apply to real industry briefs matched to your verified skills, spot exact proficiency gaps upfront, and join complementary teams.',
+      'Apply to sample industry briefs matched to your self-reported skills, spot exact proficiency gaps upfront, and join complementary teams.',
     alignClass: 'md:ml-[37%] lg:ml-[40%] md:w-fit',
     cardTiltClass: '-rotate-1',
   },
@@ -52,7 +52,7 @@ const PERSPECTIVE_STOPS: PerspectiveStop[] = [
     prefix: 'FOR',
     subject: 'FACULTY',
     description:
-      'Discover briefs aligned with your research areas, manage mentorship requests in one place, and track cohort milestone readiness.',
+      'Discover briefs aligned with your research areas, manage mentorship requests, and guide cohorts alongside an industry mentor from the sponsor company.',
     alignClass: 'md:ml-[37%] lg:ml-[40%] md:w-fit',
     cardTiltClass: '-rotate-1',
   },
@@ -281,16 +281,16 @@ export function ThreePerspectivesPathSection() {
     <section
       id="for-users"
       ref={sectionRef}
-      className="relative py-24 sm:py-32 bg-[#FDFBFC] border-t border-[#EEE9EF] overflow-hidden"
+      className="relative py-16 sm:py-20 bg-surface-pink border-t border-line overflow-hidden"
     >
       {/* Centered Header */}
       <div className="relative z-10 mx-auto max-w-3xl px-4 sm:px-6 lg:px-8 text-center mb-16 sm:mb-20">
-        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D94F96]">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
           THREE PERSPECTIVES
         </p>
-        <h2 className="font-display text-4xl sm:text-5xl lg:text-[54px] font-extrabold tracking-tight uppercase leading-[1.02] text-[#18151C] mt-3">
+        <h2 className="font-display text-3xl sm:text-4xl lg:text-[44px] font-extrabold tracking-tight uppercase leading-[1.02] text-ink mt-3">
           ONE PLATFORM,{' '}
-          <span className="text-[#D94F96] block sm:inline">THREE WORKSPACES</span>
+          <span className="text-primary block sm:inline">THREE WORKSPACES</span>
         </h2>
       </div>
 
@@ -354,14 +354,14 @@ export function ThreePerspectivesPathSection() {
               className={`perspective-stop ${stop.alignClass}`}
             >
               {/* Eyebrow positioned cleanly to the right of the vertical path channel */}
-              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#6E6875] md:ml-[154px] lg:ml-[180px]">
+              <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-subtle md:ml-[154px] lg:ml-[180px]">
                 {stop.index} · Perspective
               </p>
 
               {/* Editorial Headline with snug vertical channel between FOR and subject */}
               <h3
                 aria-label={`${stop.prefix} ${stop.subject}`}
-                className="mt-3 font-display text-2xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight uppercase text-[#D94F96] leading-[1.05] inline-flex items-center gap-4 sm:gap-6"
+                className="mt-3 font-display text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight uppercase text-primary leading-[1.05] inline-flex items-center gap-4 sm:gap-6"
               >
                 <span aria-hidden="true" className="inline-flex items-center shrink-0">
                   {splitLetters(stop.prefix, `${stop.id}-prefix`)}
@@ -380,9 +380,9 @@ export function ThreePerspectivesPathSection() {
 
               {/* Concise tilted white callout card anchored cleanly underneath the second word */}
               <div
-                className={`perspective-card ${stop.cardTiltClass} mt-5 sm:mt-6 md:ml-[154px] lg:ml-[180px] rounded-2xl bg-white border border-[#E6DFEA] px-5 py-4 shadow-[0_14px_34px_-12px_rgba(24,21,28,0.14)] max-w-sm md:w-[320px] lg:w-[380px]`}
+                className={`perspective-card ${stop.cardTiltClass} mt-5 sm:mt-6 md:ml-[154px] lg:ml-[180px] rounded-2xl bg-white border border-line-strong px-5 py-4 shadow-[0_14px_34px_-12px_rgba(24,21,28,0.14)] max-w-sm md:w-[320px] lg:w-[380px]`}
               >
-                <p className="text-sm text-[#4C4752] leading-relaxed">
+                <p className="text-sm text-body leading-relaxed">
                   {stop.description}
                 </p>
               </div>

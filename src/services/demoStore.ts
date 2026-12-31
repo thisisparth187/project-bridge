@@ -3,6 +3,7 @@ import {
   INITIAL_APPLICATIONS,
   INITIAL_COMPANIES,
   INITIAL_FACULTY,
+  INITIAL_INDUSTRY_INVITATIONS,
   INITIAL_INDUSTRY_MENTORS,
   INITIAL_MENTORSHIP_REQUESTS,
   INITIAL_MILESTONES,
@@ -16,6 +17,7 @@ import type {
   Company,
   DemoRole,
   Faculty,
+  IndustryInvitation,
   IndustryMentor,
   MentorshipRequest,
   Milestone,
@@ -24,6 +26,13 @@ import type {
   Team,
 } from '../types/domain';
 
+/**
+ * Version stays at v1 deliberately: loadDemoState migrates older saved
+ * states in place by merging them over fresh defaults, so a state saved
+ * before industryInvitations / activeIndustryMentorId / the Withdrawn
+ * status existed loads without crashing and keeps the user's demo data.
+ * Bumping the key would silently discard that saved state instead.
+ */
 export const DEMO_STORAGE_KEY = 'bridgelab_demo_state_v1';
 
 export interface DemoStoreState {
@@ -32,6 +41,7 @@ export interface DemoStoreState {
   activeStudentId: string;
   activeCompanyId: string;
   activeFacultyId: string;
+  activeIndustryMentorId: string;
   students: Student[];
   companies: Company[];
   projects: Project[];
@@ -41,6 +51,7 @@ export interface DemoStoreState {
   teams: Team[];
   milestones: Milestone[];
   mentorshipRequests: MentorshipRequest[];
+  industryInvitations: IndustryInvitation[];
   activityFeed: ActivityItem[];
 }
 
@@ -51,6 +62,7 @@ export function createInitialDemoState(): DemoStoreState {
     activeStudentId: INITIAL_STUDENTS[0].id,
     activeCompanyId: INITIAL_COMPANIES[0].id,
     activeFacultyId: INITIAL_FACULTY[0].id,
+    activeIndustryMentorId: INITIAL_INDUSTRY_MENTORS[0].id,
     students: structuredClone(INITIAL_STUDENTS),
     companies: structuredClone(INITIAL_COMPANIES),
     projects: structuredClone(INITIAL_PROJECTS),
@@ -60,9 +72,24 @@ export function createInitialDemoState(): DemoStoreState {
     teams: structuredClone(INITIAL_TEAMS),
     milestones: structuredClone(INITIAL_MILESTONES),
     mentorshipRequests: structuredClone(INITIAL_MENTORSHIP_REQUESTS),
+    industryInvitations: structuredClone(INITIAL_INDUSTRY_INVITATIONS),
     activityFeed: structuredClone(INITIAL_ACTIVITY),
   };
 }
+
+const ARRAY_KEYS = [
+  'students',
+  'companies',
+  'projects',
+  'faculty',
+  'industryMentors',
+  'applications',
+  'teams',
+  'milestones',
+  'mentorshipRequests',
+  'industryInvitations',
+  'activityFeed',
+] as const;
 
 export function loadDemoState(): DemoStoreState {
   try {
@@ -72,10 +99,45 @@ export function loadDemoState(): DemoStoreState {
     if (parsed.version !== 1 || !Array.isArray(parsed.projects) || !Array.isArray(parsed.students)) {
       return createInitialDemoState();
     }
-    return {
-      ...createInitialDemoState(),
-      ...parsed,
-    };
+
+    const defaults = createInitialDemoState();
+    const merged: DemoStoreState = { ...defaults, ...parsed };
+
+    // Migration: any slice missing/corrupt in an older save falls back to
+    // its seed default rather than propagating undefined into the UI.
+    for (const key of ARRAY_KEYS) {
+      if (!Array.isArray(merged[key])) {
+        (merged as unknown as Record<string, unknown>)[key] = defaults[key];
+      }
+    }
+
+    // Active ids must resolve to a real record; repair stale/missing ones.
+    if (!merged.students.some((s) => s.id === merged.activeStudentId)) {
+      merged.activeStudentId = merged.students[0]?.id ?? defaults.activeStudentId;
+    }
+    if (!merged.companies.some((c) => c.id === merged.activeCompanyId)) {
+      merged.activeCompanyId = merged.companies[0]?.id ?? defaults.activeCompanyId;
+    }
+    if (!merged.faculty.some((f) => f.id === merged.activeFacultyId)) {
+      merged.activeFacultyId = merged.faculty[0]?.id ?? defaults.activeFacultyId;
+    }
+    if (!merged.industryMentors.some((m) => m.id === merged.activeIndustryMentorId)) {
+      merged.activeIndustryMentorId =
+        merged.industryMentors[0]?.id ?? defaults.activeIndustryMentorId;
+    }
+
+    // Faculty mentorship seeds saved before `direction` existed are requests.
+    merged.mentorshipRequests = merged.mentorshipRequests.map((mr) => ({
+      direction: 'request' as const,
+      ...mr,
+    }));
+    // Industry invitations always carry their direction.
+    merged.industryInvitations = merged.industryInvitations.map((inv) => ({
+      ...inv,
+      direction: 'invitation' as const,
+    }));
+
+    return merged;
   } catch {
     return createInitialDemoState();
   }

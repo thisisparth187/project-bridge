@@ -11,6 +11,8 @@ import type {
   Company,
   DemoRole,
   Faculty,
+  IndustryInvitation,
+  IndustryMentor,
   MentorshipStatus,
   Milestone,
   MilestoneStatus,
@@ -19,6 +21,7 @@ import type {
   Team,
   TeamMemberAssignment,
 } from '../types/domain';
+import { canTransitionApplication } from '../utils/applicationTransitions';
 
 export interface ToastMessage {
   id: string;
@@ -27,11 +30,20 @@ export interface ToastMessage {
   tone?: 'success' | 'info' | 'warning';
 }
 
+export interface MilestonePatch {
+  title?: string;
+  description?: string;
+  dueDate?: string;
+  status?: MilestoneStatus;
+}
+
 interface DemoContextValue {
   state: DemoStoreState;
   activeStudent: Student;
   activeCompany: Company;
   activeFaculty: Faculty;
+  activeIndustryMentor: IndustryMentor;
+  industryInvitations: IndustryInvitation[];
   toasts: ToastMessage[];
   dismissToast: (id: string) => void;
   pushToast: (title: string, description?: string, tone?: ToastMessage['tone']) => void;
@@ -39,30 +51,38 @@ interface DemoContextValue {
   setActiveStudentId: (studentId: string) => void;
   setActiveCompanyId: (companyId: string) => void;
   setActiveFacultyId: (facultyId: string) => void;
+  setActiveIndustryMentorId: (industryMentorId: string) => void;
   applyToProject: (projectId: string, note?: string) => boolean;
-  withdrawApplication: (applicationId: string) => void;
+  withdrawApplication: (applicationId: string) => boolean;
   createProject: (
     draft: Omit<Project, 'id' | 'createdAt' | 'status' | 'companyId'> & {
       companyId?: string;
     }
   ) => Project;
-  updateApplicantStatus: (applicationId: string, status: ApplicationStatus) => void;
+  updateApplicantStatus: (applicationId: string, status: ApplicationStatus) => boolean;
   createTeamFromSuggestion: (
     projectId: string,
     teamName: string,
     members: TeamMemberAssignment[]
   ) => Team;
-  addMemberToTeam: (teamId: string, member: TeamMemberAssignment) => void;
+  addMemberToTeam: (teamId: string, member: TeamMemberAssignment) => boolean;
   removeMemberFromTeam: (teamId: string, studentId: string) => void;
   updateMilestoneStatus: (milestoneId: string, status: MilestoneStatus) => void;
+  updateMilestone: (milestoneId: string, patch: MilestonePatch) => boolean;
   updateStudentProfile: (studentId: string, patch: Partial<Student>) => void;
   updateCompanyProfile: (companyId: string, patch: Partial<Company>) => void;
   updateFacultyProfile: (facultyId: string, patch: Partial<Faculty>) => void;
+  updateIndustryMentorProfile: (mentorId: string, patch: Partial<IndustryMentor>) => void;
   respondToMentorshipRequest: (
     requestId: string,
     status: MentorshipStatus,
     note?: string
-  ) => void;
+  ) => boolean;
+  respondToIndustryInvitation: (
+    invitationId: string,
+    status: MentorshipStatus,
+    note?: string
+  ) => boolean;
   requestOrOfferMentorship: (projectId: string, facultyId: string, note?: string) => void;
   updateMentorshipNote: (requestId: string, note: string) => void;
   registerSimulatedUser: (params: {
@@ -92,24 +112,44 @@ interface DemoContextValue {
 
 const DemoContext = createContext<DemoContextValue | null>(null);
 
-function createDefaultMilestonesForProject(projectId: string): Milestone[] {
-  const titles = [
-    { title: 'Requirement analysis', desc: 'Confirm problem scope, metrics, and data access.' },
-    { title: 'Dataset preparation', desc: 'Clean inputs, label edge cases, and establish splits.' },
-    { title: 'Model development', desc: 'Build baseline architecture and iterate on metrics.' },
-    { title: 'Testing and evaluation', desc: 'Validate robustness, latency, and error modes.' },
-    { title: 'Final presentation', desc: 'Present deliverables to industry and faculty mentors.' },
-  ];
+const ACTIVE_APPLICATION_STATUSES: ApplicationStatus[] = [
+  'Submitted',
+  'Shortlisted',
+  'Selected',
+];
 
-  return titles.map((item, idx) => ({
-    id: `ms-${projectId}-${idx + 1}`,
-    projectId,
-    order: idx + 1,
-    title: item.title,
-    description: item.desc,
-    dueDate: `2027-0${Math.min(9, idx + 2)}-15`,
-    status: idx === 0 ? 'In Progress' : 'Not Started',
-  }));
+/**
+ * Default milestones spread across the project's own duration, starting
+ * from its creation date — never hardcoded calendar dates, so a project
+ * published today gets due dates relative to today.
+ */
+function createDefaultMilestonesForProject(
+  projectId: string,
+  durationWeeks: number,
+  startDate: Date
+): Milestone[] {
+  const titles = [
+    { title: 'Requirement analysis', desc: 'Confirm problem scope, metrics, and data access.', fraction: 0.15 },
+    { title: 'Dataset preparation', desc: 'Clean inputs, label edge cases, and establish splits.', fraction: 0.35 },
+    { title: 'Model development', desc: 'Build baseline architecture and iterate on metrics.', fraction: 0.6 },
+    { title: 'Testing and evaluation', desc: 'Validate robustness, latency, and error modes.', fraction: 0.85 },
+    { title: 'Final presentation', desc: 'Present deliverables to industry and faculty mentors.', fraction: 1 },
+  ];
+  const totalDays = Math.max(7, Math.round(durationWeeks) * 7);
+
+  return titles.map((item, idx) => {
+    const due = new Date(startDate);
+    due.setDate(due.getDate() + Math.max(idx + 1, Math.round(totalDays * item.fraction)));
+    return {
+      id: `ms-${projectId}-${idx + 1}`,
+      projectId,
+      order: idx + 1,
+      title: item.title,
+      description: item.desc,
+      dueDate: due.toISOString().slice(0, 10),
+      status: idx === 0 ? ('In Progress' as const) : ('Not Started' as const),
+    };
+  });
 }
 
 export function DemoProvider({ children }: { children: React.ReactNode }) {
@@ -150,6 +190,13 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     [state.faculty, state.activeFacultyId]
   );
 
+  const activeIndustryMentor = useMemo(
+    () =>
+      state.industryMentors.find((m) => m.id === state.activeIndustryMentorId) ??
+      state.industryMentors[0],
+    [state.industryMentors, state.activeIndustryMentorId]
+  );
+
   const setRole = useCallback((role: DemoRole | null) => {
     setState((prev) => ({ ...prev, currentRole: role }));
   }, []);
@@ -166,17 +213,38 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     setState((prev) => ({ ...prev, activeFacultyId: facultyId }));
   }, []);
 
+  const setActiveIndustryMentorId = useCallback((industryMentorId: string) => {
+    setState((prev) =>
+      prev.industryMentors.some((m) => m.id === industryMentorId)
+        ? { ...prev, activeIndustryMentorId: industryMentorId }
+        : prev
+    );
+  }, []);
+
   const applyToProject = useCallback(
     (projectId: string, note?: string): boolean => {
-      const alreadyApplied = state.applications.some(
-        (a) => a.projectId === projectId && a.studentId === state.activeStudentId
+      const project = state.projects.find((p) => p.id === projectId);
+      if (!project) {
+        pushToast('Project not found', 'This project is not in the local demo dataset.', 'warning');
+        return false;
+      }
+      // Only an *active* application blocks re-applying; a Rejected or
+      // Withdrawn application is terminal history, not a duplicate.
+      const duplicate = state.applications.some(
+        (a) =>
+          a.projectId === projectId &&
+          a.studentId === state.activeStudentId &&
+          ACTIVE_APPLICATION_STATUSES.includes(a.status)
       );
-      if (alreadyApplied) {
-        pushToast('Already applied', 'You have already applied to this project.', 'info');
+      if (duplicate) {
+        pushToast(
+          'Already applied',
+          'You already have an active application for this project.',
+          'warning'
+        );
         return false;
       }
 
-      const project = state.projects.find((p) => p.id === projectId);
       const student = state.students.find((s) => s.id === state.activeStudentId);
       const newApp = {
         id: `app-${Date.now()}`,
@@ -186,13 +254,16 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
         status: 'Submitted' as const,
         note:
           note?.trim() ||
-          'Applied via Project Bridge skill compatibility review.',
+          'Applied via Project Bridge after reviewing the demo compatibility estimate.',
       };
 
       setState((prev) => {
         if (
           prev.applications.some(
-            (a) => a.projectId === projectId && a.studentId === prev.activeStudentId
+            (a) =>
+              a.projectId === projectId &&
+              a.studentId === prev.activeStudentId &&
+              ACTIVE_APPLICATION_STATUSES.includes(a.status)
           )
         ) {
           return prev;
@@ -205,29 +276,68 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
               id: `act-${Date.now()}`,
               actor: student?.name ?? 'Student',
               action: 'applied to',
-              target: project?.title ?? 'Project',
+              target: project.title,
               timestamp: 'Just now',
-              roleScope: 'all',
+              roleScope: 'all' as const,
             },
             ...prev.activityFeed,
           ],
         };
       });
-      pushToast('Application submitted', 'Added to My Applications and saved locally.');
+      pushToast(
+        'Application submitted',
+        'Saved in this browser’s local demo storage — no server received it.'
+      );
       return true;
     },
     [pushToast, state.applications, state.activeStudentId, state.projects, state.students]
   );
 
   const withdrawApplication = useCallback(
-    (applicationId: string) => {
+    (applicationId: string): boolean => {
+      const app = state.applications.find((a) => a.id === applicationId);
+      if (!app || app.studentId !== state.activeStudentId) {
+        pushToast(
+          'Cannot withdraw',
+          'Only your own application can be withdrawn.',
+          'warning'
+        );
+        return false;
+      }
+      if (!canTransitionApplication(app.status, 'Withdrawn')) {
+        pushToast(
+          'Cannot withdraw',
+          `A ${app.status.toLowerCase()} application can no longer be withdrawn.`,
+          'warning'
+        );
+        return false;
+      }
+      const project = state.projects.find((p) => p.id === app.projectId);
       setState((prev) => ({
         ...prev,
-        applications: prev.applications.filter((a) => a.id !== applicationId),
+        applications: prev.applications.map((a) =>
+          a.id === applicationId ? { ...a, status: 'Withdrawn' as const } : a
+        ),
+        activityFeed: [
+          {
+            id: `act-${Date.now()}`,
+            actor: activeStudent?.name ?? 'Student',
+            action: 'withdrew their application for',
+            target: project?.title ?? 'Project',
+            timestamp: 'Just now',
+            roleScope: 'all' as const,
+          },
+          ...prev.activityFeed,
+        ],
       }));
-      pushToast('Application withdrawn', 'Your application has been removed.', 'info');
+      pushToast(
+        'Application withdrawn',
+        'Kept in your history as Withdrawn; you can apply again later.',
+        'info'
+      );
+      return true;
     },
-    [pushToast]
+    [pushToast, state.applications, state.activeStudentId, state.projects, activeStudent]
   );
 
   const createProject = useCallback(
@@ -237,15 +347,20 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       }
     ): Project => {
       const id = `proj-${Date.now()}`;
+      const now = new Date();
       const newProject: Project = {
         ...draft,
         id,
         companyId: draft.companyId ?? state.activeCompanyId,
         status: 'Open',
-        createdAt: new Date().toISOString().slice(0, 10),
+        createdAt: now.toISOString().slice(0, 10),
       };
 
-      const defaultMilestones = createDefaultMilestonesForProject(id);
+      const defaultMilestones = createDefaultMilestonesForProject(
+        id,
+        newProject.durationWeeks,
+        now
+      );
 
       setState((prev) => {
         const company = prev.companies.find((c) => c.id === newProject.companyId);
@@ -260,46 +375,80 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
               action: 'published challenge',
               target: newProject.title,
               timestamp: 'Just now',
-              roleScope: 'all',
+              roleScope: 'all' as const,
             },
             ...prev.activityFeed,
           ],
         };
       });
 
-      pushToast('Project published', `${newProject.title} is now live in project discovery.`);
+      pushToast(
+        'Project published (demo)',
+        `${newProject.title} is saved locally and visible in demo project discovery.`
+      );
       return newProject;
     },
     [pushToast, state.activeCompanyId]
   );
 
   const updateApplicantStatus = useCallback(
-    (applicationId: string, status: ApplicationStatus) => {
-      setState((prev) => {
-        const app = prev.applications.find((a) => a.id === applicationId);
-        const student = prev.students.find((s) => s.id === app?.studentId);
-        const project = prev.projects.find((p) => p.id === app?.projectId);
-        return {
-          ...prev,
-          applications: prev.applications.map((a) =>
-            a.id === applicationId ? { ...a, status } : a
-          ),
-          activityFeed: [
-            {
-              id: `act-${Date.now()}`,
-              actor: student?.name ?? 'Applicant',
-              action: `marked ${status.toLowerCase()} for`,
-              target: project?.title ?? 'Project',
-              timestamp: 'Just now',
-              roleScope: 'all',
-            },
-            ...prev.activityFeed,
-          ],
-        };
-      });
-      pushToast('Applicant updated', `Status changed to ${status}.`);
+    (applicationId: string, status: ApplicationStatus): boolean => {
+      const app = state.applications.find((a) => a.id === applicationId);
+      const project = app
+        ? state.projects.find((p) => p.id === app.projectId)
+        : undefined;
+
+      if (!app || !project) {
+        pushToast('Application not found', 'Nothing was changed.', 'warning');
+        return false;
+      }
+      if (project.companyId !== state.activeCompanyId) {
+        pushToast(
+          'Not your project',
+          'Only the company that posted this project can update its applicants.',
+          'warning'
+        );
+        return false;
+      }
+      if (status === 'Withdrawn') {
+        pushToast(
+          'Cannot withdraw for a student',
+          'Withdrawal is the student’s own action.',
+          'warning'
+        );
+        return false;
+      }
+      if (!canTransitionApplication(app.status, status)) {
+        pushToast(
+          'Invalid status change',
+          `An application cannot move from ${app.status} to ${status}.`,
+          'warning'
+        );
+        return false;
+      }
+
+      const student = state.students.find((s) => s.id === app.studentId);
+      setState((prev) => ({
+        ...prev,
+        applications: prev.applications.map((a) =>
+          a.id === applicationId ? { ...a, status } : a
+        ),
+        activityFeed: [
+          {
+            id: `act-${Date.now()}`,
+            actor: student?.name ?? 'Applicant',
+            action: `marked ${status.toLowerCase()} for`,
+            target: project.title,
+            timestamp: 'Just now',
+            roleScope: 'all' as const,
+          },
+          ...prev.activityFeed,
+        ],
+      }));
+      pushToast('Applicant updated', `${student?.name ?? 'Applicant'} is now ${status}.`);
+      return true;
     },
-    [pushToast]
+    [pushToast, state.applications, state.projects, state.students, state.activeCompanyId]
   );
 
   const createTeamFromSuggestion = useCallback(
@@ -311,46 +460,109 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
         members,
         createdAt: new Date().toISOString().slice(0, 10),
       };
-      setState((prev) => {
-        const project = prev.projects.find((p) => p.id === projectId);
-        return {
-          ...prev,
-          teams: [team, ...prev.teams],
-          projects: prev.projects.map((p) =>
-            p.id === projectId && p.status === 'Open' ? { ...p, status: 'Active' } : p
-          ),
-          activityFeed: [
-            {
-              id: `act-${Date.now()}`,
-              actor: team.name,
-              action: 'was formed for',
-              target: project?.title ?? 'Project',
-              timestamp: 'Just now',
-              roleScope: 'all',
-            },
-            ...prev.activityFeed,
-          ],
-        };
-      });
-      pushToast('Team created', `${team.name} saved with ${members.length} members.`);
+
+      const project = state.projects.find((p) => p.id === projectId);
+      const reject = (description: string): Team => {
+        pushToast('Team not created', description, 'warning');
+        return team;
+      };
+
+      if (!project) return reject('This project is not in the local demo dataset.');
+      if (members.length === 0) return reject('Add at least one member first.');
+      if (new Set(members.map((m) => m.studentId)).size !== members.length) {
+        return reject('The same student appears more than once in this team.');
+      }
+      if (members.length > project.teamSizeMax) {
+        return reject(
+          `This project allows at most ${project.teamSizeMax} members per team; ${members.length} were selected.`
+        );
+      }
+      const alreadyTeamed = members.find((m) =>
+        state.teams.some(
+          (t) =>
+            t.projectId === projectId &&
+            t.members.some((tm) => tm.studentId === m.studentId)
+        )
+      );
+      if (alreadyTeamed) {
+        const name =
+          state.students.find((s) => s.id === alreadyTeamed.studentId)?.name ??
+          'A selected student';
+        return reject(`${name} is already in another team for this project.`);
+      }
+
+      setState((prev) => ({
+        ...prev,
+        teams: [team, ...prev.teams],
+        projects: prev.projects.map((p) =>
+          p.id === projectId && p.status === 'Open' ? { ...p, status: 'Active' as const } : p
+        ),
+        activityFeed: [
+          {
+            id: `act-${Date.now()}`,
+            actor: team.name,
+            action: 'was formed for',
+            target: project.title,
+            timestamp: 'Just now',
+            roleScope: 'all' as const,
+          },
+          ...prev.activityFeed,
+        ],
+      }));
+      pushToast('Team created', `${team.name} saved locally with ${members.length} members.`);
       return team;
     },
-    [pushToast]
+    [pushToast, state.projects, state.teams, state.students]
   );
 
   const addMemberToTeam = useCallback(
-    (teamId: string, member: TeamMemberAssignment) => {
+    (teamId: string, member: TeamMemberAssignment): boolean => {
+      const team = state.teams.find((t) => t.id === teamId);
+      if (!team) {
+        pushToast('Team not found', 'Nothing was changed.', 'warning');
+        return false;
+      }
+      const project = state.projects.find((p) => p.id === team.projectId);
+      const studentName =
+        state.students.find((s) => s.id === member.studentId)?.name ?? 'This student';
+
+      if (team.members.some((m) => m.studentId === member.studentId)) {
+        pushToast('Already a member', `${studentName} is already in ${team.name}.`, 'warning');
+        return false;
+      }
+      if (project && team.members.length >= project.teamSizeMax) {
+        pushToast(
+          'Team is full',
+          `This project allows at most ${project.teamSizeMax} members per team.`,
+          'warning'
+        );
+        return false;
+      }
+      const inOtherTeam = state.teams.some(
+        (t) =>
+          t.id !== teamId &&
+          t.projectId === team.projectId &&
+          t.members.some((m) => m.studentId === member.studentId)
+      );
+      if (inOtherTeam) {
+        pushToast(
+          'Already teamed',
+          `${studentName} is already in another team for this project.`,
+          'warning'
+        );
+        return false;
+      }
+
       setState((prev) => ({
         ...prev,
         teams: prev.teams.map((t) =>
-          t.id === teamId && !t.members.some((m) => m.studentId === member.studentId)
-            ? { ...t, members: [...t.members, member] }
-            : t
+          t.id === teamId ? { ...t, members: [...t.members, member] } : t
         ),
       }));
-      pushToast('Member added', 'Team skill coverage recalculated.');
+      pushToast('Member added', 'Team skill coverage recalculated from self-reported skills.');
+      return true;
     },
-    [pushToast]
+    [pushToast, state.teams, state.projects, state.students]
   );
 
   const removeMemberFromTeam = useCallback(
@@ -368,17 +580,65 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     [pushToast]
   );
 
-  const updateMilestoneStatus = useCallback(
-    (milestoneId: string, status: MilestoneStatus) => {
+  const updateMilestone = useCallback(
+    (milestoneId: string, patch: MilestonePatch): boolean => {
+      const milestone = state.milestones.find((m) => m.id === milestoneId);
+      if (!milestone) {
+        pushToast('Milestone not found', 'Nothing was changed.', 'warning');
+        return false;
+      }
+      const next: MilestonePatch = {};
+      if (patch.title !== undefined) {
+        const title = patch.title.trim();
+        if (title.length < 3 || title.length > 80) {
+          pushToast('Invalid milestone title', 'Use 3–80 characters.', 'warning');
+          return false;
+        }
+        next.title = title;
+      }
+      if (patch.description !== undefined) {
+        if (patch.description.trim().length > 300) {
+          pushToast('Description too long', 'Keep it under 300 characters.', 'warning');
+          return false;
+        }
+        next.description = patch.description.trim();
+      }
+      if (patch.dueDate !== undefined) {
+        const valid =
+          /^\d{4}-\d{2}-\d{2}$/.test(patch.dueDate) &&
+          !Number.isNaN(new Date(`${patch.dueDate}T00:00:00`).getTime());
+        if (!valid) {
+          pushToast('Invalid due date', 'Pick a valid calendar date.', 'warning');
+          return false;
+        }
+        next.dueDate = patch.dueDate;
+      }
+      if (patch.status !== undefined) {
+        if (!['Not Started', 'In Progress', 'Completed'].includes(patch.status)) {
+          pushToast('Invalid milestone status', 'Nothing was changed.', 'warning');
+          return false;
+        }
+        next.status = patch.status;
+      }
+      if (Object.keys(next).length === 0) return false;
+
       setState((prev) => ({
         ...prev,
         milestones: prev.milestones.map((m) =>
-          m.id === milestoneId ? { ...m, status } : m
+          m.id === milestoneId ? { ...m, ...next } : m
         ),
       }));
-      pushToast('Milestone updated', `Milestone status set to ${status}.`);
+      pushToast('Milestone updated', 'Progress recalculated from milestone statuses.');
+      return true;
     },
-    [pushToast]
+    [pushToast, state.milestones]
+  );
+
+  const updateMilestoneStatus = useCallback(
+    (milestoneId: string, status: MilestoneStatus) => {
+      updateMilestone(milestoneId, { status });
+    },
+    [updateMilestone]
   );
 
   const updateStudentProfile = useCallback(
@@ -387,7 +647,10 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         students: prev.students.map((s) => (s.id === studentId ? { ...s, ...patch } : s)),
       }));
-      pushToast('Profile saved', 'Compatibility scores recalculated from updated skills.');
+      pushToast(
+        'Profile saved',
+        'Demo compatibility estimates recalculated from self-reported skills.'
+      );
     },
     [pushToast]
   );
@@ -398,7 +661,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
         ...prev,
         companies: prev.companies.map((c) => (c.id === companyId ? { ...c, ...patch } : c)),
       }));
-      pushToast('Company profile saved', 'Changes persisted in local demo state.');
+      pushToast('Company profile saved', 'Changes persisted in local demo storage.');
     },
     [pushToast]
   );
@@ -414,8 +677,34 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
     [pushToast]
   );
 
+  const updateIndustryMentorProfile = useCallback(
+    (mentorId: string, patch: Partial<IndustryMentor>) => {
+      setState((prev) => ({
+        ...prev,
+        industryMentors: prev.industryMentors.map((m) =>
+          m.id === mentorId ? { ...m, ...patch } : m
+        ),
+      }));
+      pushToast('Industry mentor profile saved', 'Changes persisted in local demo storage.');
+    },
+    [pushToast]
+  );
+
   const respondToMentorshipRequest = useCallback(
-    (requestId: string, status: MentorshipStatus, note?: string) => {
+    (requestId: string, status: MentorshipStatus, note?: string): boolean => {
+      const request = state.mentorshipRequests.find((mr) => mr.id === requestId);
+      if (!request) {
+        pushToast('Request not found', 'Nothing was changed.', 'warning');
+        return false;
+      }
+      if (request.status !== 'Pending' || status === 'Pending') {
+        pushToast(
+          'Already decided',
+          `This faculty mentorship request is ${request.status.toLowerCase()} and cannot be answered again.`,
+          'warning'
+        );
+        return false;
+      }
       setState((prev) => ({
         ...prev,
         mentorshipRequests: prev.mentorshipRequests.map((mr) =>
@@ -427,12 +716,71 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       pushToast(
         status === 'Accepted' ? 'Mentorship accepted' : 'Mentorship declined',
         status === 'Accepted'
-          ? 'Project added to My Mentorships.'
-          : 'Request status updated.',
+          ? 'Project added to My Mentorships (local demo data).'
+          : 'Faculty request status updated.',
         status === 'Accepted' ? 'success' : 'info'
       );
+      return true;
     },
-    [pushToast]
+    [pushToast, state.mentorshipRequests]
+  );
+
+  const respondToIndustryInvitation = useCallback(
+    (invitationId: string, status: MentorshipStatus, note?: string): boolean => {
+      const invitation = state.industryInvitations.find((inv) => inv.id === invitationId);
+      if (!invitation) {
+        pushToast('Invitation not found', 'Nothing was changed.', 'warning');
+        return false;
+      }
+      if (invitation.status !== 'Pending' || status === 'Pending') {
+        pushToast(
+          'Already decided',
+          `This industry invitation is ${invitation.status.toLowerCase()} and cannot be answered again.`,
+          'warning'
+        );
+        return false;
+      }
+      const project = state.projects.find((p) => p.id === invitation.projectId);
+      setState((prev) => ({
+        ...prev,
+        industryInvitations: prev.industryInvitations.map((inv) =>
+          inv.id === invitationId
+            ? { ...inv, status, note: note !== undefined ? note : inv.note }
+            : inv
+        ),
+        activityFeed: [
+          {
+            id: `act-${Date.now()}`,
+            actor:
+              state.industryMentors.find((m) => m.id === invitation.industryMentorId)
+                ?.name ?? 'Industry mentor',
+            action:
+              status === 'Accepted'
+                ? 'accepted the industry mentorship invitation for'
+                : 'declined the industry mentorship invitation for',
+            target: project?.title ?? 'Project',
+            timestamp: 'Just now',
+            roleScope: 'all' as const,
+          },
+          ...prev.activityFeed,
+        ],
+      }));
+      pushToast(
+        status === 'Accepted' ? 'Invitation accepted' : 'Invitation declined',
+        status === 'Accepted'
+          ? 'Project added to your industry mentorships (local demo data).'
+          : 'Industry invitation status updated.',
+        status === 'Accepted' ? 'success' : 'info'
+      );
+      return true;
+    },
+    [
+      pushToast,
+      state.industryInvitations,
+      state.activeIndustryMentorId,
+      state.projects,
+      state.industryMentors,
+    ]
   );
 
   const requestOrOfferMentorship = useCallback(
@@ -446,7 +794,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
             ...prev,
             mentorshipRequests: prev.mentorshipRequests.map((mr) =>
               mr.id === existing.id
-                ? { ...mr, status: 'Accepted', note: note ?? mr.note }
+                ? { ...mr, status: 'Accepted' as const, direction: 'request' as const, note: note ?? mr.note }
                 : mr
             ),
           };
@@ -458,15 +806,16 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
               id: `mr-${Date.now()}`,
               projectId,
               facultyId,
-              status: 'Accepted',
+              status: 'Accepted' as const,
               requestedAt: new Date().toISOString().slice(0, 10),
               note: note?.trim() || 'Joined project as academic mentor.',
+              direction: 'request' as const,
             },
             ...prev.mentorshipRequests,
           ],
         };
       });
-      pushToast('Mentorship confirmed', 'You are now mentoring this project.');
+      pushToast('Mentorship confirmed', 'You are now mentoring this project (local demo data).');
     },
     [pushToast]
   );
@@ -566,7 +915,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
                   .toUpperCase() || s.avatarInitials,
             };
           });
-          return { ...prev, currentRole: 'student', students: updated };
+          return { ...prev, currentRole: 'student' as const, students: updated };
         }
         if (role === 'company') {
           const updated = prev.companies.map((c) =>
@@ -595,7 +944,29 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
                 }
               : c
           );
-          return { ...prev, currentRole: 'company', companies: updated };
+          return { ...prev, currentRole: 'company' as const, companies: updated };
+        }
+        if (role === 'industry') {
+          // Simulated industry sign-up edits the active seed mentor in
+          // place; it must never fall through to the faculty branch.
+          const updated = prev.industryMentors.map((m) => {
+            if (m.id !== prev.activeIndustryMentorId) return m;
+            const existingMap = new Map(m.expertise.map((e) => [e.skillName, e]));
+            return {
+              ...m,
+              name: name.trim() || m.name,
+              title: department?.trim() || m.title,
+              experienceYears: experienceYears ?? m.experienceYears,
+              expertise:
+                skills && skills.length > 0
+                  ? skills.map(
+                      (skName) =>
+                        existingMap.get(skName) ?? { skillName: skName, proficiency: 80 }
+                    )
+                  : m.expertise,
+            };
+          });
+          return { ...prev, currentRole: 'industry' as const, industryMentors: updated };
         }
         const updated = prev.faculty.map((f) =>
           f.id === prev.activeFacultyId
@@ -620,7 +991,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
               }
             : f
         );
-        return { ...prev, currentRole: 'faculty', faculty: updated };
+        return { ...prev, currentRole: 'faculty' as const, faculty: updated };
       });
     },
     []
@@ -642,6 +1013,8 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       activeStudent,
       activeCompany,
       activeFaculty,
+      activeIndustryMentor,
+      industryInvitations: state.industryInvitations,
       toasts,
       dismissToast,
       pushToast,
@@ -649,6 +1022,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       setActiveStudentId,
       setActiveCompanyId,
       setActiveFacultyId,
+      setActiveIndustryMentorId,
       applyToProject,
       withdrawApplication,
       createProject,
@@ -657,10 +1031,13 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       addMemberToTeam,
       removeMemberFromTeam,
       updateMilestoneStatus,
+      updateMilestone,
       updateStudentProfile,
       updateCompanyProfile,
       updateFacultyProfile,
+      updateIndustryMentorProfile,
       respondToMentorshipRequest,
+      respondToIndustryInvitation,
       requestOrOfferMentorship,
       updateMentorshipNote,
       registerSimulatedUser,
@@ -671,6 +1048,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       activeStudent,
       activeCompany,
       activeFaculty,
+      activeIndustryMentor,
       toasts,
       dismissToast,
       pushToast,
@@ -678,6 +1056,7 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       setActiveStudentId,
       setActiveCompanyId,
       setActiveFacultyId,
+      setActiveIndustryMentorId,
       applyToProject,
       withdrawApplication,
       createProject,
@@ -686,10 +1065,13 @@ export function DemoProvider({ children }: { children: React.ReactNode }) {
       addMemberToTeam,
       removeMemberFromTeam,
       updateMilestoneStatus,
+      updateMilestone,
       updateStudentProfile,
       updateCompanyProfile,
       updateFacultyProfile,
+      updateIndustryMentorProfile,
       respondToMentorshipRequest,
+      respondToIndustryInvitation,
       requestOrOfferMentorship,
       updateMentorshipNote,
       registerSimulatedUser,

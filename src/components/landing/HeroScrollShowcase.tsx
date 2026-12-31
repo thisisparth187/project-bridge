@@ -6,7 +6,7 @@ import { useRef } from 'react';
 gsap.registerPlugin(useGSAP, ScrollTrigger);
 
 const HERO_PARAGRAPH =
-  'One shared workspace connecting real company briefs, verified student skills, and faculty expertise from problem scoping through final delivery.';
+  'One shared workspace connecting company briefs, self-reported student skills, faculty guidance, and industry mentors from problem scoping through final delivery.';
 
 const HERO_PARAGRAPH_WORDS = HERO_PARAGRAPH.split(' ');
 const INITIAL_READABLE_COUNT = 4;
@@ -32,7 +32,7 @@ export function HeroScrollShowcase() {
         if (words.length > 0) {
           gsap.fromTo(
             words,
-            { color: '#A8A0B0', opacity: 0.4 },
+            { color: '#5F5866', opacity: 1 },
             {
               color: '#18151C',
               opacity: 1,
@@ -69,8 +69,8 @@ export function HeroScrollShowcase() {
               <span
                 className={
                   idx < INITIAL_READABLE_COUNT
-                    ? 'inline-block text-[#18151C] opacity-100'
-                    : 'hero-scroll-word inline-block text-[#A8A0B0] opacity-40'
+                    ? 'inline-block text-ink'
+                    : 'hero-scroll-word inline-block text-muted'
                 }
               >
                 {word}

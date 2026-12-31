@@ -4,8 +4,12 @@ import type { DifficultyBreakdown, DifficultyTier, Project, Student } from '../t
 /**
  * Deterministic project-level difficulty calculation.
  * Independent of the individual viewing student.
- * Formula:
+ * Formula (preserved exactly):
  * Difficulty = 0.30 * Scarcity + 0.30 * Complexity + 0.20 * Dependencies + 0.20 * Team Feasibility
+ *
+ * Scarcity and feasibility are measured against the synthetic demo student
+ * pool passed in — they say how rare a skill is in that demo dataset, not
+ * in any real cohort.
  */
 export function calculateProjectDifficulty(
   project: Project,
@@ -13,23 +17,30 @@ export function calculateProjectDifficulty(
 ): DifficultyBreakdown {
   const poolSize = Math.max(studentPool.length, 1);
 
+  const readyCountFor = (skillName: string, requiredProficiency: number) =>
+    studentPool.filter((student) =>
+      student.skills.some(
+        (sk) =>
+          sk.skillName.toLowerCase() === skillName.toLowerCase() &&
+          sk.proficiency >= requiredProficiency * 0.85
+      )
+    ).length;
+
   // 1. Skill Scarcity: weighted average of how uncommon each required skill (near target) is in the pool
   let weightedScarcity = 0;
   let totalWeight = 0;
+  let scarcest: { skillName: string; readyCount: number; scarcity: number } | null = null;
 
   for (const req of project.requiredSkills) {
     totalWeight += req.weight;
-    const readyCount = studentPool.filter((student) =>
-      student.skills.some(
-        (sk) =>
-          sk.skillName.toLowerCase() === req.skillName.toLowerCase() &&
-          sk.proficiency >= req.requiredProficiency * 0.85
-      )
-    ).length;
+    const readyCount = readyCountFor(req.skillName, req.requiredProficiency);
 
     const readyRatio = readyCount / poolSize;
     const skillScarcity = Math.min(100, Math.round((1 - readyRatio) * 105));
     weightedScarcity += req.weight * skillScarcity;
+    if (!scarcest || skillScarcity > scarcest.scarcity) {
+      scarcest = { skillName: req.skillName, readyCount, scarcity: skillScarcity };
+    }
   }
 
   const scarcityScore =
@@ -61,13 +72,7 @@ export function calculateProjectDifficulty(
   const mustHaves = project.requiredSkills.filter((r) => r.criticality === 'Must-have');
 
   for (const req of project.requiredSkills) {
-    const specialists = studentPool.filter((s) =>
-      s.skills.some(
-        (sk) =>
-          sk.skillName.toLowerCase() === req.skillName.toLowerCase() &&
-          sk.proficiency >= req.requiredProficiency * 0.85
-      )
-    ).length;
+    const specialists = readyCountFor(req.skillName, req.requiredProficiency);
     if (specialists === 0 && req.criticality === 'Must-have') {
       uncoveredMustHaves += 1;
     } else if (specialists <= 2) {
@@ -99,10 +104,10 @@ export function calculateProjectDifficulty(
 
   const summary =
     tier === 'High'
-      ? 'High difficulty driven by specialized skill scarcity across the student pool and multi-layer technical dependencies.'
+      ? 'High difficulty: required skills are scarce relative to the demo student pool and the work spans several dependent technical layers. Treat this as a demo estimate, not a measured workload.'
       : tier === 'Medium'
-        ? 'Moderate difficulty: core skills are well represented, though one or two specialized capabilities benefit from balanced team pairing.'
-        : 'Accessible difficulty: required skills are widely available in the student pool with manageable dependency depth.';
+        ? 'Moderate difficulty: core skills are represented in the demo student pool, though one or two specialised capabilities benefit from balanced team pairing. Treat this as a demo estimate, not a measured workload.'
+        : 'Accessible difficulty: required skills are widely available in the demo student pool with manageable dependency depth. Treat this as a demo estimate, not a measured workload.';
 
   return {
     score,
@@ -113,25 +118,29 @@ export function calculateProjectDifficulty(
         label: 'Skill Scarcity',
         score: scarcityScore,
         weight: 30,
-        explanation: `Derived from the ${poolSize}-student demo pool availability at >=85% of each required proficiency.`,
+        explanation:
+          `How rare near-target proficiency (≥85% of each required level) is in the ${poolSize}-student demo pool — scarcity is relative to this demo dataset only, not a real cohort.` +
+          (scarcest
+            ? ` scarcest here is ${scarcest.skillName}: only ${scarcest.readyCount} of ${poolSize} demo students are near target.`
+            : ''),
       },
       {
         label: 'Technical Complexity',
         score: complexityScore,
         weight: 30,
-        explanation: `Reflects domain architecture depth (${project.baseTechnicalComplexity}/100) and weighted target proficiency (${Math.round(avgRequiredProf)}/100).`,
+        explanation: `Intrinsic domain/architecture depth set for the project (${project.baseTechnicalComplexity}/100, 60% of this factor) blended with the weight-averaged target proficiency (${Math.round(avgRequiredProf)}/100, 40%).`,
       },
       {
         label: 'Dependency Complexity',
         score: dependencyScore,
         weight: 20,
-        explanation: `${skillCount} distinct skills with ${mappedDependencies} layered prerequisite relationships.`,
+        explanation: `${skillCount} distinct required skills, ${mappedDependencies} of which have mapped prerequisite/related skills — more breadth and layering means more integration points that can block each other.`,
       },
       {
         label: 'Team Feasibility',
         score: teamFeasibilityScore,
         weight: 20,
-        explanation: `${singlePointSkills} bottleneck skills held by <=2 candidates and ${uncoveredMustHaves} scarce must-have requirements.`,
+        explanation: `How hard it is to staff a ${project.teamSizeMin}–${project.teamSizeMax} person team from the demo pool: ${singlePointSkills} bottleneck skill${singlePointSkills === 1 ? '' : 's'} held near target by ≤2 demo students, ${uncoveredMustHaves} must-have${uncoveredMustHaves === 1 ? '' : 's'} with nobody near target, across ${mustHaves.length} must-have requirements. Higher means harder to staff.`,
       },
     ],
   };

@@ -106,6 +106,27 @@ const FacultyProfilePage = lazy(() =>
   }))
 );
 
+const IndustryDashboardPage = lazy(() =>
+  import('./pages/industry/IndustryDashboardPage').then((m) => ({
+    default: m.IndustryDashboardPage,
+  }))
+);
+const IndustryProjectsPage = lazy(() =>
+  import('./pages/industry/IndustryProjectsPage').then((m) => ({
+    default: m.IndustryProjectsPage,
+  }))
+);
+const IndustryInvitationsPage = lazy(() =>
+  import('./pages/industry/IndustryInvitationsPage').then((m) => ({
+    default: m.IndustryInvitationsPage,
+  }))
+);
+const IndustryProfilePage = lazy(() =>
+  import('./pages/industry/IndustryProfilePage').then((m) => ({
+    default: m.IndustryProfilePage,
+  }))
+);
+
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -304,6 +325,44 @@ export function App() {
               element={
                 <RoleRoute role="faculty">
                   <FacultyProfilePage />
+                </RoleRoute>
+              }
+            />
+
+            {/* Industry Mentor Workspace */}
+            <Route
+              path="/industry"
+              element={<Navigate to="/industry/dashboard" replace />}
+            />
+            <Route
+              path="/industry/dashboard"
+              element={
+                <RoleRoute role="industry">
+                  <IndustryDashboardPage />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="/industry/projects"
+              element={
+                <RoleRoute role="industry">
+                  <IndustryProjectsPage />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="/industry/invitations"
+              element={
+                <RoleRoute role="industry">
+                  <IndustryInvitationsPage />
+                </RoleRoute>
+              }
+            />
+            <Route
+              path="/industry/profile"
+              element={
+                <RoleRoute role="industry">
+                  <IndustryProfilePage />
                 </RoleRoute>
               }
             />

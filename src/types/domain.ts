@@ -1,4 +1,4 @@
-export type DemoRole = 'student' | 'company' | 'faculty';
+export type DemoRole = 'student' | 'company' | 'faculty' | 'industry';
 
 export type SkillClassification =
   | 'Direct Match'
@@ -8,7 +8,12 @@ export type SkillClassification =
 
 export type DifficultyTier = 'Low' | 'Medium' | 'High';
 
-export type ApplicationStatus = 'Submitted' | 'Shortlisted' | 'Selected' | 'Rejected';
+export type ApplicationStatus =
+  | 'Submitted'
+  | 'Shortlisted'
+  | 'Selected'
+  | 'Rejected'
+  | 'Withdrawn';
 
 export type MilestoneStatus = 'Not Started' | 'In Progress' | 'Completed';
 
@@ -160,6 +165,12 @@ export interface Milestone {
   status: MilestoneStatus;
 }
 
+/**
+ * Faculty mentorship: a request directed at a faculty member
+ * (direction: 'request'). Distinct from IndustryInvitation below, which is
+ * an invitation directed at an industry mentor. Accepted mentorships are
+ * derivable by filtering either slice on status === 'Accepted'.
+ */
 export interface MentorshipRequest {
   id: string;
   projectId: string;
@@ -167,6 +178,18 @@ export interface MentorshipRequest {
   status: MentorshipStatus;
   requestedAt: string;
   note: string;
+  direction?: 'request';
+}
+
+/** Industry mentorship: an invitation directed at an industry mentor. */
+export interface IndustryInvitation {
+  id: string;
+  projectId: string;
+  industryMentorId: string;
+  status: MentorshipStatus;
+  requestedAt: string;
+  note: string;
+  direction: 'invitation';
 }
 
 export interface ActivityItem {

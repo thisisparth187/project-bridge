@@ -29,9 +29,21 @@ export function CompanyProjectDetailPage() {
     [project, state.students]
   );
 
-  const applicantCount = useMemo(
-    () => state.applications.filter((a) => a.projectId === project?.id).length,
+  const projectApplications = useMemo(
+    () => state.applications.filter((a) => a.projectId === project?.id),
     [state.applications, project]
+  );
+  const applicantCount = projectApplications.length;
+  const stageCounts = useMemo(
+    () => ({
+      Submitted: projectApplications.filter((a) => a.status === 'Submitted').length,
+      Shortlisted: projectApplications.filter((a) => a.status === 'Shortlisted').length,
+      Selected: projectApplications.filter((a) => a.status === 'Selected').length,
+      Closed: projectApplications.filter(
+        (a) => a.status === 'Rejected' || a.status === 'Withdrawn'
+      ).length,
+    }),
+    [projectApplications]
   );
 
   const projectMilestones = useMemo(
@@ -43,12 +55,12 @@ export function CompanyProjectDetailPage() {
     return (
       <WorkspaceLayout role="company">
         <div className="card-surface rounded-2xl p-10 text-center space-y-3">
-          <h1 className="font-display text-xl font-bold text-[#18151C]">
+          <h1 className="font-display text-xl font-bold text-ink">
             Project Not Found
           </h1>
           <Link
             to="/company/projects"
-            className="inline-block rounded-full bg-[#E96BA8] text-white px-5 py-2 text-xs font-medium"
+            className="inline-block rounded-full bg-primary text-white px-5 py-2 text-xs font-medium"
           >
             Back to My Projects
           </Link>
@@ -63,7 +75,7 @@ export function CompanyProjectDetailPage() {
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <Link
             to="/company/projects"
-            className="inline-flex items-center gap-1.5 text-sm font-medium text-[#77717D] hover:text-[#18151C]"
+            className="inline-flex items-center gap-1.5 text-sm font-medium text-muted hover:text-ink"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to My Projects
@@ -71,14 +83,14 @@ export function CompanyProjectDetailPage() {
 
           <Link
             to={`/company/projects/${project.id}/applicants`}
-            className="inline-flex items-center gap-2 rounded-full bg-[#E96BA8] hover:bg-[#D94F96] text-white px-5 py-2 text-xs font-medium pill-shadow self-start sm:self-auto"
+            className="inline-flex items-center gap-2 rounded-full bg-primary hover:bg-primary-hover text-white px-5 py-2 text-xs font-medium pill-shadow self-start sm:self-auto"
           >
             <Users className="w-3.5 h-3.5" />
             Review Applicants ({applicantCount})
           </Link>
         </div>
 
-        <section className="card-surface rounded-2xl p-6 space-y-5">
+        <section className="card-surface rounded-2xl p-5 sm:p-6 space-y-5">
           <div className="flex flex-wrap items-center gap-2">
             <Badge tone="lavender">{project.domain}</Badge>
             <Badge tone="neutral">{project.durationLabel}</Badge>
@@ -86,24 +98,32 @@ export function CompanyProjectDetailPage() {
               Difficulty: {difficulty.tier} ({difficulty.score}/100)
             </Badge>
           </div>
-          <h1 className="font-display text-2xl sm:text-3xl font-bold text-[#18151C]">
+          <h1 className="font-display text-2xl sm:text-3xl font-bold text-ink">
             {project.title}
           </h1>
-          <p className="text-sm text-[#4C4752] leading-relaxed">
+          <p className="text-sm text-body leading-relaxed">
             {project.problemStatement}
           </p>
-          <p className="text-xs text-[#77717D]">
-            Sponsor: {company?.name} · Team size: {project.teamSizeMin}–{project.teamSizeMax} · Target: {project.preferredLevel}
+          <p className="text-xs text-muted">
+            Sponsor: {company?.name} (demo) · Team size: {project.teamSizeMin}–{project.teamSizeMax} · Target: {project.preferredLevel}
           </p>
 
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-3 border-t border-[#EEE9EF]">
+          <div aria-label="Applicant stages" className="flex flex-wrap items-center gap-2">
+            <span className="text-xs font-semibold text-body">Applicant stages:</span>
+            <Badge tone="lavender">Submitted {stageCounts.Submitted}</Badge>
+            <Badge tone="pink">Shortlisted {stageCounts.Shortlisted}</Badge>
+            <Badge tone="success">Selected {stageCounts.Selected}</Badge>
+            <Badge tone="neutral">Rejected / withdrawn {stageCounts.Closed}</Badge>
+          </div>
+
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 pt-3 border-t border-line">
             {difficulty.factors.map((f) => (
-              <div key={f.label} className="rounded-xl bg-[#FAF8FA] border border-[#EEE9EF] p-3 space-y-1.5">
+              <div key={f.label} className="rounded-xl bg-surface-muted border border-line p-3 space-y-1.5">
                 <div className="flex justify-between text-xs">
-                  <span className="font-medium text-[#18151C]">{f.label}</span>
-                  <span className="font-semibold text-[#7E67C8]">{f.score}</span>
+                  <span className="font-medium text-ink">{f.label}</span>
+                  <span className="font-semibold text-lavender-ink">{f.score}</span>
                 </div>
-                <ProgressBar value={f.score} tone="lavender" heightClass="h-1.5" />
+                <ProgressBar value={f.score} label={`${f.label} difficulty factor`} tone="lavender" heightClass="h-1.5" />
               </div>
             ))}
           </div>

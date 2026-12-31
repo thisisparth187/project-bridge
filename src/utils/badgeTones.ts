@@ -31,6 +31,8 @@ export function getSkillClassificationTone(c: SkillClassification): BadgeTone {
       return 'lavender';
     case 'Missing':
       return 'danger';
+    default:
+      return 'neutral';
   }
 }
 
@@ -44,6 +46,8 @@ export function getApplicationStatusTone(status: ApplicationStatus): BadgeTone {
       return 'lavender';
     case 'Rejected':
       return 'danger';
+    default:
+      return 'neutral';
   }
 }
 
@@ -54,6 +58,7 @@ export function getMilestoneStatusTone(status: MilestoneStatus): BadgeTone {
     case 'In Progress':
       return 'pink';
     case 'Not Started':
+    default:
       return 'neutral';
   }
 }
@@ -66,5 +71,7 @@ export function getMentorshipStatusTone(status: MentorshipStatus): BadgeTone {
       return 'warning';
     case 'Declined':
       return 'danger';
+    default:
+      return 'neutral';
   }
 }

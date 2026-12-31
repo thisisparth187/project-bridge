@@ -1,5 +1,6 @@
 import {
   ArrowRight,
+  BriefcaseBusiness,
   Building2,
   CheckCircle2,
   FileText,
@@ -20,6 +21,14 @@ import { useDemo } from '../../context/DemoContext';
 import { CANONICAL_SKILLS } from '../../data/demoSkills';
 import { apiEnabled, apiRegister } from '../../services/api';
 import type { DemoRole, Faculty } from '../../types/domain';
+import { saveIndustryDemoProfile } from '../industry/industryDemo';
+
+const ROLE_LABELS: Record<DemoRole, string> = {
+  student: 'Student',
+  company: 'Company',
+  faculty: 'Faculty',
+  industry: 'Industry Mentor',
+};
 
 const ROLE_TABS: {
   role: DemoRole;
@@ -45,19 +54,33 @@ const ROLE_TABS: {
     subtitle: 'Showcase academic expertise & mentor student project cohorts',
     icon: GraduationCap,
   },
+  {
+    role: 'industry',
+    label: 'As Industry Mentor',
+    subtitle: 'Review project invitations & mentor student teams from industry',
+    icon: BriefcaseBusiness,
+  },
 ];
 
 export function LoginPage() {
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
+  const demo = useDemo();
   const {
+    state,
     activeStudent,
     activeCompany,
     activeFaculty,
     setRole,
     registerSimulatedUser,
     pushToast,
-  } = useDemo();
+  } = demo;
+  // Defensive: present once the industry context contract has landed.
+  const activeIndustryMentor = (
+    demo as typeof demo & {
+      activeIndustryMentor?: { id: string; name: string; title: string };
+    }
+  ).activeIndustryMentor;
 
   const paramRole = searchParams.get('role') as DemoRole | null;
   const searchQuery = searchParams.get('q') ?? '';
@@ -66,13 +89,21 @@ export function LoginPage() {
 
   const [showDisclaimer, setShowDisclaimer] = useState(requireLogin);
   const [selectedRole, setSelectedRole] = useState<DemoRole>(
-    paramRole === 'company' || paramRole === 'faculty' || paramRole === 'student'
+    paramRole === 'company' ||
+      paramRole === 'faculty' ||
+      paramRole === 'student' ||
+      paramRole === 'industry'
       ? paramRole
       : 'student'
   );
 
   useEffect(() => {
-    if (paramRole === 'student' || paramRole === 'company' || paramRole === 'faculty') {
+    if (
+      paramRole === 'student' ||
+      paramRole === 'company' ||
+      paramRole === 'faculty' ||
+      paramRole === 'industry'
+    ) {
       setSelectedRole(paramRole);
     }
   }, [paramRole]);
@@ -130,6 +161,20 @@ export function LoginPage() {
     'Applied Machine Learning, Computer Vision'
   );
 
+  // Industry-mentor-only fields (experienceYears / selectedSkills are shared)
+  const [jobTitle, setJobTitle] = useState('');
+  const [industryAvailability, setIndustryAvailability] = useState('2 hrs / week');
+
+  // Inline validation errors, keyed by field id
+  const [errors, setErrors] = useState<Record<string, string>>({});
+  const clearError = (field: string) =>
+    setErrors((prev) => {
+      if (!prev[field]) return prev;
+      const next = { ...prev };
+      delete next[field];
+      return next;
+    });
+
   const selectedSkillSet = useMemo(() => new Set(selectedSkills), [selectedSkills]);
 
   const handleRoleSwitch = (nextRole: DemoRole) => {
@@ -141,6 +186,9 @@ export function LoginPage() {
 
   const getPostLoginDestination = () => {
     const trimmed = searchQuery.trim();
+    // Industry mentors land on their dashboard; project search is not part
+    // of that workspace.
+    if (selectedRole === 'industry') return '/industry/dashboard';
     if (trimmed || requireLogin) {
       return `/${selectedRole}/projects${trimmed ? `?q=${encodeURIComponent(trimmed)}` : ''}`;
     }
@@ -166,7 +214,7 @@ export function LoginPage() {
     setRole(selectedRole);
     const trimmed = searchQuery.trim();
     pushToast(
-      `Entered ${selectedRole} workspace`,
+      `Entered ${ROLE_LABELS[selectedRole]} workspace`,
       trimmed || requireLogin
         ? 'Loaded demo profile and redirected to matching projects.'
         : 'Loaded pre-configured synthetic demo profile.'
@@ -174,8 +222,41 @@ export function LoginPage() {
     navigate(getPostLoginDestination());
   };
 
+  const validateForm = (): boolean => {
+    const next: Record<string, string> = {};
+    if (!name.trim()) next.name = 'Please enter your name.';
+    if (!email.trim()) {
+      next.email = 'Please enter your email address.';
+    } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      next.email = 'That email address does not look complete.';
+    }
+    if (apiEnabled && password.length < 6) {
+      next.password = 'Use at least 6 characters for the server account.';
+    } else if (password && password.length < 6) {
+      next.password = 'Password must be at least 6 characters, or leave it blank in demo mode.';
+    }
+    if ((selectedRole === 'student' || selectedRole === 'faculty') && !institution.trim()) {
+      next.institution = 'Please enter your institution.';
+    }
+    if ((selectedRole === 'company' || selectedRole === 'industry') && !companyName.trim()) {
+      next.companyName =
+        selectedRole === 'industry'
+          ? 'Please enter the company you work at.'
+          : 'Please enter your company or organization name.';
+    }
+    if (selectedRole === 'industry' && !jobTitle.trim()) {
+      next.jobTitle = 'Please enter your job title.';
+    }
+    setErrors(next);
+    return Object.keys(next).length === 0;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!validateForm()) {
+      pushToast('Check the highlighted fields', 'A few details are missing or incomplete.', 'warning');
+      return;
+    }
 
     if (apiEnabled && email.trim() && password.length >= 6) {
       try {
@@ -184,7 +265,10 @@ export function LoginPage() {
           email: email.trim(),
           password,
           role: selectedRole,
-          organisation: selectedRole === 'company' ? companyName.trim() : institution.trim(),
+          organisation:
+            selectedRole === 'company' || selectedRole === 'industry'
+              ? companyName.trim()
+              : institution.trim(),
         });
         pushToast('Account created & signed in', 'Your login is saved on the Project Bridge server.');
       } catch {
@@ -200,18 +284,24 @@ export function LoginPage() {
           ? activeStudent.name
           : selectedRole === 'company'
             ? 'Partner Lead'
-            : activeFaculty.name),
+            : selectedRole === 'industry'
+              ? (activeIndustryMentor?.name ?? 'Industry Mentor')
+              : activeFaculty.name),
       email:
         email.trim() ||
         (selectedRole === 'student'
           ? activeStudent.email
           : selectedRole === 'faculty'
             ? activeFaculty.email
-            : 'contact@partner.example'),
+            : selectedRole === 'industry'
+              ? 'mentor@company.example'
+              : 'contact@partner.example'),
       organization:
         selectedRole === 'company'
           ? companyName.trim() || activeCompany.name
-          : institution.trim() || 'Pune Institute of Engineering & Technology',
+          : selectedRole === 'industry'
+            ? companyName.trim() || 'Partner Company'
+            : institution.trim() || 'Pune Institute of Engineering & Technology',
       phone,
       location,
       bio,
@@ -224,7 +314,8 @@ export function LoginPage() {
       year,
       skills: selectedSkills,
       industry,
-      department,
+      // The simulated register maps `department` to an industry mentor's title.
+      department: selectedRole === 'industry' ? jobTitle.trim() : department,
       experienceYears,
       availability,
       researchInterests: researchInterests
@@ -233,12 +324,31 @@ export function LoginPage() {
         .filter(Boolean),
     });
 
+    if (selectedRole === 'industry') {
+      // Company name + availability have no context field yet; keep them in
+      // the local demo overlay so the workspace shows what was entered.
+      const mentorId =
+        (state as typeof state & { activeIndustryMentorId?: string })
+          .activeIndustryMentorId ??
+        activeIndustryMentor?.id ??
+        state.industryMentors[0]?.id;
+      if (mentorId) {
+        saveIndustryDemoProfile({
+          mentorId,
+          organization: companyName.trim() || undefined,
+          availability: industryAvailability,
+        });
+      }
+    }
+
     const trimmed = searchQuery.trim();
     pushToast(
-      'Profile saved & signed in',
-      trimmed || requireLogin
-        ? `Redirecting to your ${selectedRole} search results.`
-        : `Welcome to your ${selectedRole} workspace!`
+      'Demo profile saved',
+      selectedRole === 'industry'
+        ? 'Welcome to your Industry Mentor workspace (local demo data).'
+        : trimmed || requireLogin
+          ? `Redirecting to your ${ROLE_LABELS[selectedRole]} search results.`
+          : `Welcome to your ${ROLE_LABELS[selectedRole]} workspace!`
     );
     navigate(getPostLoginDestination());
   };
@@ -283,7 +393,7 @@ export function LoginPage() {
                 Login Required to Search
               </h2>
               <p className="text-sm text-[#5B5561] leading-relaxed">
-                Please select your role (Student, Company, or Faculty) and sign in first. Once logged in, you will be redirected directly to your search results.
+                Please select your role (Student, Company, Faculty, or Industry Mentor) and sign in first. Once logged in, you will be redirected directly to your search results.
               </p>
             </div>
 
@@ -298,7 +408,7 @@ export function LoginPage() {
               <button
                 type="button"
                 onClick={() => setShowDisclaimer(false)}
-                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#E96BA8] hover:bg-[#D94F96] text-white px-5 py-2.5 text-sm font-semibold pill-shadow transition-colors cursor-pointer"
+                className="w-full inline-flex items-center justify-center gap-2 rounded-full bg-[#B83B7B] hover:bg-[#9C2F66] text-white px-5 py-2.5 text-sm font-semibold pill-shadow transition-colors cursor-pointer"
               >
                 Select Role &amp; Sign In
                 <ArrowRight className="w-4 h-4" />
@@ -312,15 +422,23 @@ export function LoginPage() {
         <div className="space-y-6">
           {/* Header + Role Switcher */}
           <div className="text-center space-y-3">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-[#D94F96]">
+            <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-primary">
               Create Profile & Login
             </p>
             <h1 className="font-display text-3xl sm:text-4xl font-bold text-[#18151C]">
               Set Up Your{' '}
-              <span className="text-[#D94F96] capitalize">{selectedRole}</span> Profile
+              <span className="text-[#B83B7B]">{ROLE_LABELS[selectedRole]}</span> Profile
             </h1>
-            <p className="text-sm text-[#77717D] max-w-xl mx-auto">
+            <p className="text-sm text-[#5B5561] max-w-xl mx-auto">
               {activeTabMeta.subtitle}
+            </p>
+            <p className="mx-auto max-w-xl rounded-2xl border border-[#E4DCF9] bg-[#F5F2FC] px-4 py-2.5 text-xs leading-relaxed text-[#45307E]">
+              <span className="font-semibold">Demo entry — simulated registration.</span>{' '}
+              This is not real authentication and no account is created; your
+              profile is stored locally in this browser
+              {apiEnabled
+                ? ', and if the configured server is unreachable you continue in local demo mode.'
+                : ' only.'}
             </p>
           </div>
 
@@ -337,8 +455,8 @@ export function LoginPage() {
                   {searchQuery.trim() ? (
                     <>
                       After signing in as{' '}
-                      <span className="font-semibold capitalize text-[#B83B7B]">
-                        {selectedRole}
+                      <span className="font-semibold text-[#B83B7B]">
+                        {ROLE_LABELS[selectedRole]}
                       </span>
                       , you will be redirected to projects matching{' '}
                       <span className="inline-flex items-center rounded-full bg-white border border-[#F7D6E6] px-2 py-0.5 font-semibold text-[#18151C]">
@@ -361,7 +479,11 @@ export function LoginPage() {
           )}
 
           {/* Dynamic Role Tabs */}
-          <div className="grid grid-cols-3 gap-2.5 max-w-xl mx-auto">
+          <div
+            className="grid grid-cols-2 gap-2.5 max-w-2xl mx-auto sm:grid-cols-4"
+            role="group"
+            aria-label="Choose your demo role"
+          >
             {ROLE_TABS.map((tab) => {
               const Icon = tab.icon;
               const active = selectedRole === tab.role;
@@ -370,7 +492,8 @@ export function LoginPage() {
                   key={tab.role}
                   type="button"
                   onClick={() => handleRoleSwitch(tab.role)}
-                  className={`flex items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
+                  aria-pressed={active}
+                  className={`flex min-h-11 items-center justify-center gap-2 rounded-2xl border px-3 py-3 text-center text-xs sm:text-sm font-semibold transition-colors cursor-pointer ${
                     active
                       ? 'bg-[#18151C] border-[#18151C] text-white shadow-md'
                       : 'bg-white border-[#EEE9EF] text-[#5B5561] hover:bg-[#FAF8FA]'
@@ -391,9 +514,9 @@ export function LoginPage() {
             <button
               type="button"
               onClick={handleQuickDemoFill}
-              className="inline-flex items-center justify-center gap-1.5 rounded-full bg-white hover:bg-[#FCE4EF] border border-[#F7D6E6] px-4 py-1.5 text-xs font-semibold text-[#B83B7B] transition-colors shrink-0 cursor-pointer"
+              className="inline-flex min-h-11 items-center justify-center gap-1.5 rounded-full bg-white hover:bg-[#FCE4EF] border border-[#F7D6E6] px-4 py-2 text-xs font-semibold text-[#B83B7B] transition-colors shrink-0 cursor-pointer"
             >
-              Continue with Pre-filled Demo {selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1)}
+              Continue with Pre-filled Demo {ROLE_LABELS[selectedRole]}
               <ArrowRight className="w-3.5 h-3.5" />
             </button>
           </div>
@@ -401,6 +524,7 @@ export function LoginPage() {
           {/* Dynamic Form Card */}
           <form
             onSubmit={handleSubmit}
+            noValidate
             className="card-surface rounded-3xl p-6 sm:p-8 bg-white space-y-6"
           >
             {/* Section 1: Basic Info */}
@@ -423,16 +547,26 @@ export function LoginPage() {
                     type="text"
                     required
                     value={name}
-                    onChange={(e) => setName(e.target.value)}
+                    aria-invalid={Boolean(errors.name)}
+                    aria-describedby={errors.name ? 'profile-name-error' : undefined}
+                    onChange={(e) => {
+                      setName(e.target.value);
+                      clearError('name');
+                    }}
                     placeholder={
                       selectedRole === 'student'
                         ? 'e.g. Alex Sharma'
-                        : selectedRole === 'company'
+                        : selectedRole === 'company' || selectedRole === 'industry'
                           ? 'e.g. Sanjay Kulkarni'
                           : 'e.g. Dr. Kavita Desai'
                     }
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                    className="min-h-11 w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
                   />
+                  {errors.name && (
+                    <p id="profile-name-error" role="alert" className="mt-1 text-xs font-medium text-[#B91C1C]">
+                      {errors.name}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -440,7 +574,9 @@ export function LoginPage() {
                     htmlFor="profile-email"
                     className="block text-xs font-medium text-[#4C4752] mb-1"
                   >
-                    {selectedRole === 'company' ? 'Work Email *' : 'Email Address *'}
+                    {selectedRole === 'company' || selectedRole === 'industry'
+                      ? 'Work Email *'
+                      : 'Email Address *'}
                   </label>
                   <input
                     id="profile-email"
@@ -448,14 +584,24 @@ export function LoginPage() {
                     type="email"
                     required
                     value={email}
-                    onChange={(e) => setEmail(e.target.value)}
+                    aria-invalid={Boolean(errors.email)}
+                    aria-describedby={errors.email ? 'profile-email-error' : undefined}
+                    onChange={(e) => {
+                      setEmail(e.target.value);
+                      clearError('email');
+                    }}
                     placeholder={
-                      selectedRole === 'company'
+                      selectedRole === 'company' || selectedRole === 'industry'
                         ? 'lead@company.example'
                         : 'name@institution.edu.example'
                     }
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                    className="min-h-11 w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
                   />
+                  {errors.email && (
+                    <p id="profile-email-error" role="alert" className="mt-1 text-xs font-medium text-[#B91C1C]">
+                      {errors.email}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -472,10 +618,20 @@ export function LoginPage() {
                     required={apiEnabled}
                     minLength={6}
                     value={password}
-                    onChange={(e) => setPassword(e.target.value)}
+                    aria-invalid={Boolean(errors.password)}
+                    aria-describedby={errors.password ? 'profile-password-error' : undefined}
+                    onChange={(e) => {
+                      setPassword(e.target.value);
+                      clearError('password');
+                    }}
                     placeholder="Minimum 6 characters"
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                    className="min-h-11 w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
                   />
+                  {errors.password && (
+                    <p id="profile-password-error" role="alert" className="mt-1 text-xs font-medium text-[#B91C1C]">
+                      {errors.password}
+                    </p>
+                  )}
                 </div>
 
                 <div>
@@ -492,7 +648,7 @@ export function LoginPage() {
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
                     placeholder="e.g. +91 98000 00000"
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
                   />
                 </div>
 
@@ -510,7 +666,7 @@ export function LoginPage() {
                     value={location}
                     onChange={(e) => setLocation(e.target.value)}
                     placeholder="e.g. Pune, Maharashtra"
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
                   />
                 </div>
               </div>
@@ -524,7 +680,9 @@ export function LoginPage() {
                   ? 'Academic & Skill Profile'
                   : selectedRole === 'company'
                     ? 'Organization Details'
-                    : 'Academic & Mentorship Details'}
+                    : selectedRole === 'industry'
+                      ? 'Industry Mentorship Details'
+                      : 'Academic & Mentorship Details'}
               </h2>
 
               {selectedRole === 'student' && (
@@ -542,10 +700,20 @@ export function LoginPage() {
                         type="text"
                         required
                         value={institution}
-                        onChange={(e) => setInstitution(e.target.value)}
+                        aria-invalid={Boolean(errors.institution)}
+                        aria-describedby={errors.institution ? 'stu-institution-error' : undefined}
+                        onChange={(e) => {
+                          setInstitution(e.target.value);
+                          clearError('institution');
+                        }}
                         placeholder="e.g. Pune Institute of Engineering"
-                        className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                        className="min-h-11 w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
                       />
+                      {errors.institution && (
+                        <p id="stu-institution-error" role="alert" className="mt-1 text-xs font-medium text-[#B91C1C]">
+                          {errors.institution}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label
@@ -559,7 +727,7 @@ export function LoginPage() {
                         type="text"
                         value={degree}
                         onChange={(e) => setDegree(e.target.value)}
-                        className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                        className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
                       />
                     </div>
                     <div>
@@ -595,7 +763,8 @@ export function LoginPage() {
                             key={sk.id}
                             type="button"
                             onClick={() => toggleSkill(sk.name)}
-                            className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-medium border transition-colors cursor-pointer ${
+                            aria-pressed={active}
+                            className={`inline-flex min-h-10 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
                               active
                                 ? 'bg-[#FCE4EF] border-[#F7D6E6] text-[#B83B7B]'
                                 : 'bg-[#FAF8FA] border-[#EEE9EF] text-[#5B5561] hover:bg-white'
@@ -625,10 +794,20 @@ export function LoginPage() {
                       type="text"
                       required
                       value={companyName}
-                      onChange={(e) => setCompanyName(e.target.value)}
+                      aria-invalid={Boolean(errors.companyName)}
+                      aria-describedby={errors.companyName ? 'comp-org-error' : undefined}
+                      onChange={(e) => {
+                        setCompanyName(e.target.value);
+                        clearError('companyName');
+                      }}
                       placeholder="e.g. AgroPulse Technologies"
-                      className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                      className="min-h-11 w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
                     />
+                    {errors.companyName && (
+                      <p id="comp-org-error" role="alert" className="mt-1 text-xs font-medium text-[#B91C1C]">
+                        {errors.companyName}
+                      </p>
+                    )}
                   </div>
                   <div>
                     <label
@@ -644,7 +823,7 @@ export function LoginPage() {
                       value={industry}
                       onChange={(e) => setIndustry(e.target.value)}
                       placeholder="e.g. AgriTech & Precision Sensing"
-                      className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                      className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
                     />
                   </div>
                 </div>
@@ -665,10 +844,20 @@ export function LoginPage() {
                         type="text"
                         required
                         value={institution}
-                        onChange={(e) => setInstitution(e.target.value)}
+                        aria-invalid={Boolean(errors.institution)}
+                        aria-describedby={errors.institution ? 'fac-inst-error' : undefined}
+                        onChange={(e) => {
+                          setInstitution(e.target.value);
+                          clearError('institution');
+                        }}
                         placeholder="e.g. Pune Institute of Engineering & Technology"
-                        className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                        className="min-h-11 w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
                       />
+                      {errors.institution && (
+                        <p id="fac-inst-error" role="alert" className="mt-1 text-xs font-medium text-[#B91C1C]">
+                          {errors.institution}
+                        </p>
+                      )}
                     </div>
                     <div>
                       <label
@@ -683,7 +872,7 @@ export function LoginPage() {
                         required
                         value={department}
                         onChange={(e) => setDepartment(e.target.value)}
-                        className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                        className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
                       />
                     </div>
                     <div>
@@ -747,6 +936,136 @@ export function LoginPage() {
                 </div>
               )}
 
+
+              {selectedRole === 'industry' && (
+                <div className="space-y-4">
+                  <div className="grid gap-4 sm:grid-cols-2">
+                    <div>
+                      <label
+                        htmlFor="ind-org-name"
+                        className="block text-xs font-medium text-[#4C4752] mb-1"
+                      >
+                        Company You Work At *
+                      </label>
+                      <input
+                        id="ind-org-name"
+                        type="text"
+                        required
+                        value={companyName}
+                        aria-invalid={Boolean(errors.companyName)}
+                        aria-describedby={errors.companyName ? 'ind-org-error' : undefined}
+                        onChange={(e) => {
+                          setCompanyName(e.target.value);
+                          clearError('companyName');
+                        }}
+                        placeholder="e.g. AgroPulse Technologies"
+                        className="min-h-11 w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
+                      />
+                      {errors.companyName && (
+                        <p id="ind-org-error" role="alert" className="mt-1 text-xs font-medium text-[#B91C1C]">
+                          {errors.companyName}
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="ind-job-title"
+                        className="block text-xs font-medium text-[#4C4752] mb-1"
+                      >
+                        Job Title *
+                      </label>
+                      <input
+                        id="ind-job-title"
+                        type="text"
+                        required
+                        value={jobTitle}
+                        aria-invalid={Boolean(errors.jobTitle)}
+                        aria-describedby={errors.jobTitle ? 'ind-title-error' : undefined}
+                        onChange={(e) => {
+                          setJobTitle(e.target.value);
+                          clearError('jobTitle');
+                        }}
+                        placeholder="e.g. Principal ML Architect"
+                        className="min-h-11 w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
+                      />
+                      {errors.jobTitle && (
+                        <p id="ind-title-error" role="alert" className="mt-1 text-xs font-medium text-[#B91C1C]">
+                          {errors.jobTitle}
+                        </p>
+                      )}
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="ind-exp-input"
+                        className="block text-xs font-medium text-[#4C4752] mb-1"
+                      >
+                        Years of Industry Experience
+                      </label>
+                      <input
+                        id="ind-exp-input"
+                        type="number"
+                        min={0}
+                        max={45}
+                        value={experienceYears}
+                        onChange={(e) => {
+                          const parsed = parseInt(e.target.value, 10);
+                          if (Number.isFinite(parsed)) {
+                            setExperienceYears(Math.max(0, Math.min(45, parsed)));
+                          }
+                        }}
+                        className="min-h-11 w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C]"
+                      />
+                    </div>
+                    <div>
+                      <label
+                        htmlFor="ind-avail-input"
+                        className="block text-xs font-medium text-[#4C4752] mb-1"
+                      >
+                        Mentoring Availability
+                      </label>
+                      <select
+                        id="ind-avail-input"
+                        value={industryAvailability}
+                        onChange={(e) => setIndustryAvailability(e.target.value)}
+                        className="min-h-11 w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3 py-2.5 text-sm text-[#18151C]"
+                      >
+                        <option value="1 hr / week">1 hr / week</option>
+                        <option value="1.5 hrs / week">1.5 hrs / week</option>
+                        <option value="2 hrs / week">2 hrs / week</option>
+                        <option value="3 hrs / week">3 hrs / week</option>
+                        <option value="At capacity">At capacity</option>
+                      </select>
+                    </div>
+                  </div>
+                  <div>
+                    <span className="block text-xs font-medium text-[#4C4752] mb-2">
+                      Select Your Expertise Areas (used for invitation matching)
+                    </span>
+                    <div className="flex flex-wrap gap-1.5">
+                      {CANONICAL_SKILLS.slice(0, 14).map((sk) => {
+                        const active = selectedSkillSet.has(sk.name);
+                        return (
+                          <button
+                            key={sk.id}
+                            type="button"
+                            onClick={() => toggleSkill(sk.name)}
+                            aria-pressed={active}
+                            className={`inline-flex min-h-10 items-center gap-1 rounded-full px-3 py-1.5 text-xs font-medium border transition-colors cursor-pointer ${
+                              active
+                                ? 'bg-[#FCE4EF] border-[#F7D6E6] text-[#9C2F66]'
+                                : 'bg-[#FAF8FA] border-[#EEE9EF] text-[#5B5561] hover:bg-white'
+                            }`}
+                          >
+                            {active && <CheckCircle2 className="w-3 h-3" />}
+                            {sk.name}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                </div>
+              )}
+
               <div>
                 <label
                   htmlFor="profile-bio"
@@ -766,9 +1085,11 @@ export function LoginPage() {
                       ? 'Summarize your projects, coursework, and target domains...'
                       : selectedRole === 'company'
                         ? 'Briefly describe your engineering focus and student collaboration goals...'
-                        : 'Summarize your academic focus and mentorship interests...'
+                        : selectedRole === 'industry'
+                          ? 'Summarize your industry experience and the kind of projects you can mentor...'
+                          : 'Summarize your academic focus and mentorship interests...'
                   }
-                  className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                  className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
                 />
               </div>
             </div>
@@ -781,7 +1102,9 @@ export function LoginPage() {
                   ? 'Problem Brief Upload'
                   : selectedRole === 'faculty'
                     ? 'Academic CV Upload'
-                    : 'Resume Upload'}
+                    : selectedRole === 'industry'
+                      ? 'CV Upload'
+                      : 'Resume Upload'}
               </h2>
 
               <div className="grid gap-4 sm:grid-cols-3">
@@ -790,7 +1113,7 @@ export function LoginPage() {
                     htmlFor="profile-linkedin"
                     className="flex items-center gap-1.5 text-xs font-medium text-[#4C4752] mb-1"
                   >
-                    <Linkedin className="w-3.5 h-3.5 text-[#D94F96]" />
+                    <Linkedin className="w-3.5 h-3.5 text-primary" />
                     {selectedRole === 'company' ? 'Company LinkedIn URL' : 'LinkedIn URL'}
                   </label>
                   <input
@@ -799,7 +1122,7 @@ export function LoginPage() {
                     value={linkedinUrl}
                     onChange={(e) => setLinkedinUrl(e.target.value)}
                     placeholder="https://linkedin.com/in/..."
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
                   />
                 </div>
 
@@ -821,7 +1144,7 @@ export function LoginPage() {
                     value={githubUrl}
                     onChange={(e) => setGithubUrl(e.target.value)}
                     placeholder="https://github.com/..."
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
                   />
                 </div>
 
@@ -839,7 +1162,7 @@ export function LoginPage() {
                     value={portfolioOrWebsite}
                     onChange={(e) => setPortfolioOrWebsite(e.target.value)}
                     placeholder="https://..."
-                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-[#E96BA8] focus:outline-none"
+                    className="w-full rounded-xl border border-[#EEE9EF] bg-[#FAF8FA] px-3.5 py-2.5 text-sm text-[#18151C] focus:bg-white focus:border-primary focus:outline-none"
                   />
                 </div>
               </div>
@@ -854,7 +1177,9 @@ export function LoginPage() {
                     ? 'Upload Problem Brief / Company Deck (PDF, DOC, DOCX)'
                     : selectedRole === 'faculty'
                       ? 'Upload Academic CV / Resume (PDF, DOC, DOCX)'
-                      : 'Upload Resume (PDF, DOC, DOCX)'}
+                      : selectedRole === 'industry'
+                        ? 'Upload CV / Resume (PDF, DOC, DOCX)'
+                        : 'Upload Resume (PDF, DOC, DOCX)'}
                 </label>
 
                 {uploadedFile ? (
@@ -884,9 +1209,9 @@ export function LoginPage() {
                 ) : (
                   <label
                     htmlFor="profile-resume-upload"
-                    className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#E3DCE5] hover:border-[#E96BA8] bg-[#FAF8FA] hover:bg-[#FDF9FC] px-6 py-6 text-center transition-colors cursor-pointer"
+                    className="flex flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-[#E3DCE5] hover:border-primary bg-[#FAF8FA] hover:bg-[#FDF9FC] px-6 py-6 text-center transition-colors cursor-pointer"
                   >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white border border-[#EEE9EF] text-[#D94F96] shadow-xs">
+                    <span className="flex h-10 w-10 items-center justify-center rounded-full bg-white border border-[#EEE9EF] text-primary shadow-xs">
                       <UploadCloud className="w-5 h-5" />
                     </span>
                     <div>
@@ -896,7 +1221,9 @@ export function LoginPage() {
                           ? 'company brief or PDF'
                           : selectedRole === 'faculty'
                             ? 'academic CV'
-                            : 'your resume'}
+                            : selectedRole === 'industry'
+                              ? 'your CV'
+                              : 'your resume'}
                       </p>
                       <p className="text-xs text-[#77717D] mt-0.5">
                         PDF, DOC, or DOCX · Stored in local browser demo state
@@ -915,15 +1242,15 @@ export function LoginPage() {
             </div>
 
             <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-[#EEE9EF]">
-              <p className="text-xs text-[#77717D]">
-                Prototype mode: saved locally in browser storage with instant workspace access.
+              <p className="text-xs text-[#5B5561]">
+                Simulated demo registration — not real authentication. Saved
+                locally in browser storage with instant workspace access.
               </p>
               <button
                 type="submit"
-                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full bg-[#E96BA8] hover:bg-[#D94F96] text-white px-7 py-3 text-sm font-semibold pill-shadow transition-colors cursor-pointer"
+                className="w-full sm:w-auto inline-flex min-h-11 items-center justify-center gap-2 rounded-full bg-[#B83B7B] hover:bg-[#9C2F66] text-white px-7 py-3 text-sm font-semibold pill-shadow transition-colors cursor-pointer"
               >
-                Create Profile & Enter{' '}
-                {selectedRole.charAt(0).toUpperCase() + selectedRole.slice(1)} Workspace
+                Create Demo Profile & Enter {ROLE_LABELS[selectedRole]} Workspace
                 <ArrowRight className="w-4 h-4" />
               </button>
             </div>
