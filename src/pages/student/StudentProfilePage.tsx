@@ -5,6 +5,7 @@ import { ProgressBar } from '../../components/common/ProgressBar';
 import { WorkspaceLayout } from '../../components/layout/WorkspaceLayout';
 import { useDemo } from '../../context/DemoContext';
 import { CANONICAL_SKILLS } from '../../data/demoSkills';
+import { apiEnabled, apiUploadCv, getToken } from '../../services/api';
 import type { StudentSkill } from '../../types/domain';
 
 
@@ -35,6 +36,7 @@ export function StudentProfilePage() {
   const [newSkillName, setNewSkillName] = useState('');
   const [newSkillProf, setNewSkillProf] = useState(75);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [cvStatus, setCvStatus] = useState('');
 
   useEffect(() => {
     setName(activeStudent.name);
@@ -248,13 +250,31 @@ export function StudentProfilePage() {
               <input
                 id="stu-resume-file"
                 type="file"
-                accept=".pdf,.doc,.docx"
-                onChange={(e) => {
+                accept=".pdf,.docx,.txt"
+                onChange={async (e) => {
                   const f = e.target.files?.[0];
-                  if (f) setResumeFileName(f.name);
+                  if (!f) return;
+                  setResumeFileName(f.name);
+                  if (!apiEnabled || !getToken()) {
+                    setCvStatus('Demo mode: file name saved locally only. Connect the backend (VITE_API_URL) and log in to extract skill evidence from your CV.');
+                    return;
+                  }
+                  setCvStatus('Uploading CV for skill-evidence extraction...');
+                  try {
+                    const result = await apiUploadCv(f);
+                    setCvStatus(
+                      `CV processed: ${result.skills.length} evidence-assessed skill(s) extracted` +
+                      (result.deduplicated ? ' (same file already on record).' : '.')
+                    );
+                  } catch (err) {
+                    setCvStatus(`CV upload failed: ${err instanceof Error ? err.message : 'backend unreachable'}. Demo profile unchanged.`);
+                  }
                 }}
                 className="w-full rounded-xl border border-line bg-surface-muted px-3 py-2 text-xs text-body file:mr-3 file:rounded-full file:border-0 file:bg-primary-soft file:px-3 file:py-1 file:text-xs file:font-medium file:text-primary"
               />
+              {cvStatus && (
+                <p role="status" className="text-xs text-muted mt-1.5">{cvStatus}</p>
+              )}
             </div>
 
             <div>

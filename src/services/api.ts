@@ -47,3 +47,24 @@ export async function apiExtractProjectSkills(title: string, text: string) {
 export async function apiExtractStudentSkills(text: string) {
   return request('/extract/student-skills', { text });
 }
+
+export interface CvUploadResult {
+  document_id: number;
+  status: string;
+  deduplicated: boolean;
+  skills: Array<{ skill_id: string; skill_name: string; proficiency: number; basis: string }>;
+}
+
+/** Upload a CV for evidence extraction. Only when VITE_API_URL + login token exist. */
+export async function apiUploadCv(file: File): Promise<CvUploadResult> {
+  const form = new FormData();
+  form.append('file', file);
+  const res = await fetch(`${API_URL}/students/me/cv`, {
+    method: 'POST',
+    headers: { ...(getToken() ? { Authorization: `Bearer ${getToken()}` } : {}) },
+    body: form,
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail ?? `API error ${res.status}`);
+  return data as CvUploadResult;
+}
